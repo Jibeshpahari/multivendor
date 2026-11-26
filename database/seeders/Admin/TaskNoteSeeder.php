@@ -19,7 +19,7 @@ class TaskNoteSeeder extends Seeder
         $topics = collect(['General', 'Client work', 'Personal', 'Ideas'])
             ->mapWithKeys(fn($name) => [
                 $name => TaskNoteTopic::firstOrCreate([
-                    'user_id' => $user->uuid,
+                    'user_id' => $user->id,
                     'name' => $name,
                 ]),
             ]);
@@ -72,7 +72,7 @@ class TaskNoteSeeder extends Seeder
 
         foreach ($notes as $note) {
             TaskNote::forceCreate([
-                'user_id' => $user->uuid,
+                'user_id' => $user->id,
                 'topic_id' => $topics[$note['topic']]->id,
                 'title' => $note['title'],
                 'content' => $note['content'],

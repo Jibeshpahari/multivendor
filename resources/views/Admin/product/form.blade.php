@@ -392,53 +392,10 @@
             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">Close</button>
         </div>
     </div>
-
-    <div class="offcanvas offcanvas-end" tabindex="-1" id="mediaLibraryModal" aria-labelledby="mediaLibraryModalLabel">
-        <div class="offcanvas-header">
-            <h5 class="offcanvas-title" id="mediaLibraryModalLabel">Media</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-        </div>
-
-        <div class="offcanvas-body">
-            <div class="card p-4 mb-3">
-                <p class="fs-6 fw-semibold">Upload</p>
-                <div class="mm-dropzone" id="mediaLibDropzone">
-                    <i class="fa-solid fa-cloud-arrow-up"></i>
-                    <div class="mm-drop-title">Drag and drop images here</div>
-                    <div class="mm-drop-sub">or click to browse from your computer</div>
-                </div>
-                <input type="file" id="mediaLibFileInput" accept="image/*" multiple>
-            </div>
-
-            <div class="card p-4 mb-3">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <p class="fs-6 fw-semibold mb-0">Library</p>
-                    <label class="ml-select-all d-flex align-items-center gap-2 mb-0" for="mediaSelectAll">
-                        <input type="checkbox" class="form-check-input check-black m-0" id="mediaSelectAll">
-                        <span>Select all</span>
-                    </label>
-                </div>
-                <div class="ml-grid" id="mediaLibGrid"></div>
-            </div>
-        </div>
-
-        <div class="offcanvas-footer">
-            <span class="me-auto small text-muted align-self-center" id="mediaSelectedCount">0 selected</span>
-            <button type="button" class="btn btn-outline-danger" id="mediaDeleteSelectedBtn" disabled>
-                Delete selected
-            </button>
-            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">Close</button>
-        </div>
-    </div>
-
-    <div class="alert-overlay" id="lightboxOverlay">
-        <div class="alert-popup lightbox-popup">
-            <button type="button" class="alert-btn-close" id="lightboxClose" aria-label="Close">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-            <img src="" alt="" id="lightboxImage">
-        </div>
-    </div>
+    @include('admin.product.components.media', [
+        'media' => $media ?? [],
+        'deleteUrl' => null,
+    ])
 
     <div class="alert-overlay" id="mediaModalOverlay">
         <div class="alert-popup media-modal">
@@ -1216,21 +1173,11 @@
 
             const $doc = $(document);
 
-            $.ajaxSetup({
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                }
-            });
-
-            const MEDIA_UPLOAD_URL = "{{ route('admin.products.add.media') }}";
-            const MEDIA_UPLOAD_URL_WITH_PRODUCT = "{{ route('admin.products.add.media', ['product' => '__ID__']) }}";
-            let currentProductId = @json($product->uuid ?? null);
-
-            const mediaUploadUrl = () => currentProductId ?
-                MEDIA_UPLOAD_URL_WITH_PRODUCT.replace('__ID__', currentProductId) :
-                MEDIA_UPLOAD_URL;
-
-            const MEDIA_LIBRARY = [];
+            const $pid = $('#productIdInput');
+            if (!$pid.val()) {
+                const m = location.pathname.match(/\/edit\/([^\/?#]+)/);
+                if (m) $pid.val(m[1]);
+            }
 
             const readImageFile = (file, done) => {
                 const reader = new FileReader();
@@ -1556,156 +1503,6 @@
             })();
 
             (function() {
-                const $grid = $('#mediaLibGrid');
-                const $selectAll = $('#mediaSelectAll');
-                const $count = $('#mediaSelectedCount');
-                const $deleteSelected = $('#mediaDeleteSelectedBtn');
-                const selected = new Set();
-
-                const findItem = id => MEDIA_LIBRARY.find(i => i.id === id);
-
-                function removeItem(id) {
-                    const idx = MEDIA_LIBRARY.findIndex(i => i.id === id);
-                    if (idx > -1) MEDIA_LIBRARY.splice(idx, 1);
-                    selected.delete(id);
-                }
-
-                function syncToolbar() {
-                    const total = MEDIA_LIBRARY.length;
-                    $count.text(selected.size + ' selected');
-                    $deleteSelected.prop('disabled', !selected.size);
-                    $selectAll
-                        .prop('disabled', !total)
-                        .prop('checked', total > 0 && selected.size === total)
-                        .prop('indeterminate', selected.size > 0 && selected.size < total);
-                }
-
-                function buildItem(item) {
-                    const isSelected = selected.has(item.id);
-                    const $thumb = $('<div class="ml-thumb"></div>').append(
-                        $('<img loading="lazy">').attr({
-                            src: item.url,
-                            alt: item.name
-                        }),
-                        $('<label class="ml-check"></label>')
-                        .attr('aria-label', 'Select ' + item.name)
-                        .append($('<input type="checkbox">').prop('checked', isSelected), '<span></span>'),
-                        $('<div class="ml-actions"></div>').append(
-                            $('<button type="button" data-act="edit" title="Rename"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>')
-                            .attr('aria-label', 'Rename ' + item.name),
-                            $('<button type="button" data-act="delete" title="Delete"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>')
-                            .attr('aria-label', 'Delete ' + item.name)
-                        )
-                    );
-
-                    return $('<div class="ml-item"></div>')
-                        .attr('data-id', item.id)
-                        .toggleClass('is-selected', isSelected)
-                        .append($thumb, $('<span class="ml-name"></span>').text(item.name).attr('title', item.name));
-                }
-
-                function renderGrid() {
-                    $grid.empty().append(
-                        MEDIA_LIBRARY.length ?
-                        MEDIA_LIBRARY.map(buildItem) :
-                        '<div class="ml-empty">No images yet. Upload some above.</div>'
-                    );
-                    syncToolbar();
-                }
-
-                function uploadFiles(files) {
-                    const queue = imageFiles(files);
-
-                    const uploadNext = () => {
-                        const file = queue.shift();
-                        if (!file) return;
-
-                        const fd = new FormData();
-                        fd.append('media', file);
-
-                        $.ajax({
-                            url: mediaUploadUrl(),
-                            method: 'POST',
-                            data: fd,
-                            processData: false,
-                            contentType: false
-                        }).done(res => {
-                            currentProductId = res.product_id;
-                            $('#productIdInput').val(res.product_id);
-                            MEDIA_LIBRARY.unshift({
-                                id: String(res.media.id),
-                                name: res.media.name || file.name,
-                                url: res.media.url
-                            });
-                            renderGrid();
-                        }).fail(xhr => {
-                            console.error(xhr.status, xhr.responseText);
-                            alert('Upload failed: ' + file.name);
-                        }).always(uploadNext);
-                    };
-
-                    uploadNext();
-                }
-
-                bindDropzone($('#mediaLibDropzone'), $('#mediaLibFileInput'), uploadFiles);
-
-                $grid.on('change', '.ml-check input', function() {
-                    const $item = $(this).closest('.ml-item');
-                    const id = $item.attr('data-id');
-                    this.checked ? selected.add(id) : selected.delete(id);
-                    $item.toggleClass('is-selected', this.checked);
-                    syncToolbar();
-                });
-
-                $selectAll.on('change', function() {
-                    selected.clear();
-                    if (this.checked) MEDIA_LIBRARY.forEach(i => selected.add(i.id));
-                    renderGrid();
-                });
-
-                $grid.on('click', '.ml-item', function(e) {
-                    const id = $(this).attr('data-id');
-                    const item = findItem(id);
-                    if (!item) return;
-
-                    const $action = $(e.target).closest('[data-act]');
-                    if ($action.length) {
-                        if ($action.attr('data-act') === 'delete') {
-                            removeItem(id);
-                        } else {
-                            const name = window.prompt('Rename image', item.name);
-                            if (!name || !name.trim()) return;
-                            item.name = name.trim();
-                        }
-                        renderGrid();
-                        return;
-                    }
-
-                    if ($(e.target).closest('.ml-check').length || !$(e.target).closest('.ml-thumb').length) return;
-                    $('#lightboxImage').attr('src', item.url);
-                    $('#lightboxOverlay').addClass('open');
-                });
-
-                $deleteSelected.on('click', function() {
-                    const n = selected.size;
-                    if (!n || !window.confirm('Delete ' + n + ' selected image' + (n > 1 ? 's' : '') + '?')) return;
-                    Array.from(selected).forEach(removeItem);
-                    renderGrid();
-                });
-
-                $('#lightboxClose').on('click', function() {
-                    $('#lightboxOverlay').removeClass('open');
-                    $('#lightboxImage').attr('src', '');
-                });
-
-                $('#lightboxOverlay').on('click', function(e) {
-                    if (e.target === this) $('#lightboxClose').trigger('click');
-                });
-
-                renderGrid();
-            })();
-
-            (function() {
                 const $overlay = $('#mediaModalOverlay');
                 const $addBtn = $('#mediaModalAdd');
                 const $search = $('#mmLibrarySearch');
@@ -1720,7 +1517,7 @@
                     const q = $search.val().trim().toLowerCase();
 
                     $grid.empty().append(
-                        MEDIA_LIBRARY
+                        MediaLibrary.items()
                         .filter(item => !q || item.name.toLowerCase().includes(q))
                         .map(item => $('<div class="mm-library-item"></div>')
                             .toggleClass('selected', selectedId === item.id)
@@ -1809,7 +1606,7 @@
                 });
 
                 $addBtn.on('click', function() {
-                    const item = MEDIA_LIBRARY.find(i => i.id === selectedId);
+                    const item = MediaLibrary.items().find(i => i.id === selectedId);
                     if (item) setImage(item.url);
                     close();
                 });

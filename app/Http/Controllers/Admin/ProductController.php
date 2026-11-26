@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductMedia;
 use App\Models\User;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
@@ -27,9 +29,8 @@ class ProductController extends Controller
             ]
         ];
 
+        $products = Product::query()->with('productMedia')->paginate($request->integer('per_page', 20));
 
-        $products = Product::query()
-            ->paginate($request->integer('per_page', 20));
         return view('admin.product.index', compact('title', 'search', 'nav', 'products'));
     }
 
@@ -45,12 +46,32 @@ class ProductController extends Controller
                 'name' => $title
             ]
         ];
-        $collapsed = false;
 
         $categories = Category::active()->get();
         $notes = [];
-        return view('admin.product.form', compact('title', 'nav', 'collapsed', 'categories', 'notes'));
+        return view('admin.product.form', compact('title', 'nav', 'categories', 'notes'));
     }
+
+
+    public function edit(Product $product)
+    {
+        $title = "Edit Product";
+        $nav = [
+            [
+                'url'  => route('admin.products.index'),
+                'name' => 'Product Listing'
+            ],
+            [
+                'name' => $title
+            ]
+        ];
+
+        $categories = Category::active()->get();
+        $media = $this->getMedia($product);
+        $notes = [];
+        return view('admin.product.form', compact('title', 'nav', 'categories', 'product', 'media', 'notes'));
+    }
+
 
     public function addToMedia(Request $request, ?Product $product = null)
     {
@@ -87,4 +108,15 @@ class ProductController extends Controller
             ],
         ], 201);
     }
+
+    protected function getMedia( Product $product, ?string $type = null, ?int $variantId = null, ?int $limit = null, bool $ordered = true): Collection {
+        return $product->productMedia()
+            ->ofType($type)
+            ->forVariant($variantId)
+            // ->when($ordered, fn($q) => $q->ordered())
+            ->when($limit, fn($q) => $q->limit($limit))
+            ->get();
+    }
+
+
 }

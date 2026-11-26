@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('task_notes', function (Blueprint $table) {
             $table->id();
-            $table->foreignUuid('user_id')->constrained('users', 'uuid')->cascadeOnDelete();
+            $table->foreignUuid('user_id')->constrained('users')->cascadeOnDelete();
             $table->foreignId('topic_id')->nullable()->constrained('task_note_topics')->nullOnDelete();
             $table->string('title');
             $table->longText('content')->nullable();

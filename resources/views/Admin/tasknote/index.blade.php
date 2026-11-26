@@ -161,6 +161,9 @@
             <div class="list-count" id="listCount">{{ $notes->total() }} note{{ $notes->total() === 1 ? '' : 's' }}
             </div>
             <div class="header-actions">
+                <button class="btn-icon-outline" id="btnRestoreNotes" title="Restore notes from backup" type="button">
+                    <i class="fa-solid fa-cloud-arrow-down"></i>
+                </button>
                 <button class="btn-new-note-main" id="btnNewNoteMain"><i class="fa-solid fa-plus"></i> New note</button>
             </div>
         </div>
@@ -1187,6 +1190,27 @@
                 headers: {
                     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                 }
+            });
+
+            $('#btnRestoreNotes').on('click', function() {
+                if (!confirm('Restore notes from the backup file? Existing notes will not be overwritten.')) return;
+                const $btn = $(this).prop('disabled', true);
+
+                $.ajax({
+                    url: "{{ route('admin.notes.restore') }}",
+                    method: 'POST',
+                    dataType: 'json',
+                    success: function(data) {
+                        notify(data.success ? 'success' : 'error', data.message, 'toast');
+                        if (data.success) setTimeout(() => window.location.reload(), 800);
+                    },
+                    error: function(error) {
+                        notify('error', error.responseJSON?.message || 'Restore failed', 'toast');
+                    },
+                    complete: function() {
+                        $btn.prop('disabled', false);
+                    }
+                });
             });
 
             let topics = @json($topics->map(fn($t) => ['id' => $t->id, 'name' => $t->name, 'colorClass' => 'dot-topic-' . $t->id % 7]));

@@ -163,16 +163,15 @@
                                     <ul class="dropdown-menu dropdown-menu-end do-menu">
                                         <li>
                                             <a class="do-item do-item--edit edit-action"
-                                                href="{{ route('admin.categories.edit', $cate) }}" data-id="1">
+                                                href="{{ route('admin.categories.edit', $cate) }}">
                                                 <span class="do-badge do-badge--edit"><i class="fa-solid fa-pen"></i></span>
                                                 <span>Edit</span>
                                             </a>
                                         </li>
                                         <li>
-                                            <a class="do-item edit-action" href="#" data-id="1">
-                                                <span class="do-badge do-badge--edit"><i class="fa-solid fa-pen"></i></span>
+                                            <a class="do-item edit-action" href="#">
+                                                <span class="do-badge do-badge--edit"><i class="fa-solid fa-pen"></i> </span>
                                                 <span>Edit</span>
-                                                {{-- #eff4ff --}}
                                             </a>
                                         </li>
                                         <li>
@@ -180,9 +179,8 @@
                                         </li>
                                         <li>
                                             <a class="do-item do-item--delete delete-action"
-                                                href="{{ route('admin.categories.delete', $cate) }}" data-id="1">
-                                                <span class="do-badge do-badge--delete"><i
-                                                        class="fa-solid fa-trash"></i></span>
+                                                href="{{ route('admin.categories.delete', $cate) }}">
+                                                <span class="do-badge do-badge--delete"> <i class="fa-solid fa-trash"></i> </span>
                                                 <span>Delete</span>
                                             </a>
                                         </li>

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('vendor_bank_details', function (Blueprint $table) {
             $table->id();
-            $table->foreignUuid('vendor_profile_id')->unique()->constrained('vendor_profiles', 'uuid')->cascadeOnDelete();
+            $table->foreignUuid('vendor_profile_id')->unique()->constrained('vendor_profiles')->cascadeOnDelete();
 
             $table->string('bank_name')->nullable();
             $table->string('account_holder_name')->nullable();

@@ -12,24 +12,24 @@ class Product extends Model
 
     use HasUuids;
 
-    protected $primaryKey = 'uuid';
+    protected $primaryKey = 'id';
 
     protected $guarded = [];
 
 
     public function uniqueIds(): array
     {
-        return ['uuid'];
+        return ['id'];
     }
 
     #[Override]
     public function getRouteKeyName()
     {
-        return 'uuid';
+        return 'id';
     }
 
     public function productMedia(): HasMany
     {
-        return $this->hasMany(ProductMedia::class, 'product_id', 'uuid');
+        return $this->hasMany(ProductMedia::class, 'product_id');
     }
 }

@@ -189,4 +189,32 @@ class NoteController extends Controller
             ])->render(),
         ]);
     }
+
+    public function restore(Request $request)
+    {
+        $userId = auth('web')->id();
+        $validated = $request->validate([
+            'id' => [
+                'required',
+                Rule::exists('task_notes', 'id')->where('user_id', $userId),
+            ],
+        ]);
+
+        $taskNote = TaskNote::withTrashed()
+            ->where('user_id', $userId)
+            ->where('id', $validated['id'])
+            ->firstOrFail();
+
+        $taskNote->restore();
+        $topics = TaskNoteTopic::where('user_id', $userId)->orderBy('name')->get();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Note restored successfully.',
+            'html' => view('admin.tasknote.partials.note-card', [
+                'note' => $taskNote,
+                'topics' => $topics,
+            ])->render(),
+        ]);
+    }
 }

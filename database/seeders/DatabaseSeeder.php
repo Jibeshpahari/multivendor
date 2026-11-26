@@ -29,5 +29,9 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             TaskNoteSeeder::class,
         ]);
+
+        if (file_exists(\App\Services\TaskNoteBackup::path())) {
+            app(\App\Services\TaskNoteBackup::class)->import();
+        }
     }
 }

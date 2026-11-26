@@ -12,8 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('products', function (Blueprint $table) {
-            $table->uuid('uuid')->primary();
-            $table->foreignUuid('vendor_id')->constrained('users', 'uuid')->cascadeOnDelete();
+            $table->uuid('id')->primary();
+            $table->foreignUuid('vendor_id')->constrained('users')->cascadeOnDelete();
 
             $table->string('name');
             $table->string('slug')->unique();

@@ -21,7 +21,6 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasUuids, Notifiable;
 
-    protected $primaryKey = 'uuid';
 
     /**
      * Get the attributes that should be cast.
@@ -38,19 +37,9 @@ class User extends Authenticatable
 
     public function vendorProfile(): HasOne
     {
-        return $this->hasOne(VendorProfile::class, 'user_id', 'uuid');
+        return $this->hasOne(VendorProfile::class, 'user_id', 'id');
     }
 
-    public function uniqueIds(): array
-    {
-        return ['uuid'];
-    }
-
-    #[Override]
-    public function getRouteKeyName(): string
-    {
-        return 'uuid';
-    }
 
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
@@ -61,7 +50,7 @@ class User extends Authenticatable
                 fn($q) => $q
                     ->where('name', 'like', $like)
                     ->orWhere('email', 'like', $like)
-                    ->orWhereIn('uuid', VendorProfile::select('user_id')->where('store_name', 'like', $like))
+                    ->orWhereIn('id', VendorProfile::select('user_id')->where('store_name', 'like', $like))
             );
         });
     }

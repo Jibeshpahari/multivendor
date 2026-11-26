@@ -44,8 +44,7 @@
                     </div>
                     <div class="col-2">
                         <div class="text-end">
-                            <a href="{{ route('admin.products.add') }}"
-                                class="btn btn-primary bg-primary-gradient btn-sm">
+                            <a href="{{ route('admin.products.add') }}" class="btn btn-primary bg-primary-gradient btn-sm">
                                 <i class="fa-solid fa-plus me-1"></i>
                                 Add Product
                             </a>
@@ -77,7 +76,7 @@
 
             </div>
 
-            <table class="table table-hover align-middle mb-0" id="categoryTable">
+            <table class="table table-hover table-bordered align-middle mb-0" id="categoryTable">
                 <thead>
                     <tr>
                         <th>
@@ -173,6 +172,75 @@
                         </td>
                     </tr>
 
+                </tbody>
+                <tbody>
+                    @forelse ($products as $product)
+                        <tr>
+                            <td>
+                                <input type="checkbox" class="form-check-input row-checkbox">
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-start gap-2">
+                                    <img src="{{ Storage::url($product->productMedia[0]['path'] ?? '') }}"
+                                        alt="" class="thumbnail-image">
+
+                                    <div class="p-name-cell">
+                                        <p class="product-name" title="{{ $product->name }}">
+                                            {{ $product->name }}
+                                        </p>
+                                        <span class="sku-txt">SKU: Mac-5006006644</span>
+                                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                                            <span class="category-badge">Laptops</span>
+                                            <span class="variant-badge">6 variants</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>$00.00</td>
+                            <td>000</td>
+                            <td>Draft</td>
+                            <td>Rating</td>
+                            <td>Published</td>
+                            <td>
+                                <div class="dropdown-options dropdown text-center">
+                                    <button class="do-kebab-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end do-menu" style="">
+                                        <li>
+                                            <a class="do-item do-item--edit edit-action" href="{{ route('admin.products.edit', $product->id) }}">
+                                                <span class="do-badge do-badge--edit"><i
+                                                        class="fa-solid fa-pen"></i></span>
+                                                <span>Edit</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="do-item edit-action" href="#">
+                                                <span class="do-badge do-badge--edit"><i
+                                                        class="fa-solid fa-eye"></i></span>
+                                                <span>Preview</span>
+
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <div class="do-divider"></div>
+                                        </li>
+                                        <li>
+                                            <a class="do-item do-item--delete delete-action" href="">
+                                                <span class="do-badge do-badge--delete"><i
+                                                        class="fa-solid fa-trash"></i></span>
+                                                <span>Delete</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7">No Data</td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

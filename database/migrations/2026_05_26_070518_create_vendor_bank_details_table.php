@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('user_addresses', function (Blueprint $table) {
             $table->id();
-            $table->foreignUuid('user_id')->constrained('users', 'uuid')->cascadeOnDelete();
+            $table->foreignUuid('user_id')->constrained('users', 'id')->cascadeOnDelete();
 
             $table->enum('label', ['home', 'work', 'other'])->default('home');
             $table->string('full_name');

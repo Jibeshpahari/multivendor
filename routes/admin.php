@@ -21,6 +21,7 @@ Route::controller(ProductController::class)->prefix('products')->name('products.
     Route::post('/toggle-status', 'toggleStatus')->name('toggleStatus');
     // Media
     Route::post('/add-to-media/{product?}', 'addToMedia')->name('add.media');
+    Route::get('/get-media/{product}', 'getMedia')->name('get.media');
 });
 
 Route::controller(CategoryController::class)->prefix('product/categories')->name('categories.')->group( function() {
@@ -64,5 +65,6 @@ Route::controller(NoteController::class)->prefix('task-notes')->name('notes.')->
     Route::post('mark-done', 'done')->name('mark-done');
 
     Route::post('/notes', 'store')->name('store');
+    Route::post('/notes/restore', 'restore')->name('restore');
     Route::post('/notes/{id}', 'update')->name('update');
 });
