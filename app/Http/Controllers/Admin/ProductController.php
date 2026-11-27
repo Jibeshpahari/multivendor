@@ -52,7 +52,6 @@ class ProductController extends Controller
         return view('admin.product.form', compact('title', 'nav', 'categories', 'notes'));
     }
 
-
     public function edit(Product $product)
     {
         $title = "Edit Product";
@@ -71,7 +70,6 @@ class ProductController extends Controller
         $notes = [];
         return view('admin.product.form', compact('title', 'nav', 'categories', 'product', 'media', 'notes'));
     }
-
 
     public function addToMedia(Request $request, ?Product $product = null)
     {

@@ -67,4 +67,5 @@ Route::controller(NoteController::class)->prefix('task-notes')->name('notes.')->
     Route::post('/notes', 'store')->name('store');
     Route::post('/notes/restore', 'restore')->name('restore');
     Route::post('/notes/{id}', 'update')->name('update');
+    Route::get('/notes/backup/download', 'download')->name('backup.download');
 });

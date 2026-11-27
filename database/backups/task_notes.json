@@ -1,0 +1,109 @@
+{
+    "exported_at": "2026-11-27 16:24:17",
+    "topics": [
+        {
+            "user_email": "user@user.com",
+            "name": "General",
+            "created_at": "2026-11-27 14:58:42",
+            "updated_at": "2026-11-27 14:58:42"
+        },
+        {
+            "user_email": "user@user.com",
+            "name": "Client work",
+            "created_at": "2026-11-27 14:58:42",
+            "updated_at": "2026-11-27 14:58:42"
+        },
+        {
+            "user_email": "user@user.com",
+            "name": "Personal",
+            "created_at": "2026-11-27 14:58:42",
+            "updated_at": "2026-11-27 14:58:42"
+        },
+        {
+            "user_email": "user@user.com",
+            "name": "Ideas",
+            "created_at": "2026-11-27 14:58:42",
+            "updated_at": "2026-11-27 14:58:42"
+        },
+        {
+            "user_email": "admin@admin.com",
+            "name": "sadadsad",
+            "created_at": "2026-11-24 19:10:43",
+            "updated_at": "2026-11-24 19:10:43"
+        },
+        {
+            "user_email": "admin@admin.com",
+            "name": "Notes",
+            "created_at": "2026-11-24 19:10:59",
+            "updated_at": "2026-11-24 19:10:59"
+        }
+    ],
+    "notes": [
+        {
+            "user_email": "user@user.com",
+            "topic": "Client work",
+            "title": "Finish onboarding doc",
+            "content": "<p>Add the last two sections before Friday. Include the screenshots from the walkthrough.</p>",
+            "status": "progress",
+            "priority": "high",
+            "reminder_at": "2026-11-28 14:58:42",
+            "created_at": "2026-11-27 14:58:42",
+            "updated_at": "2026-11-27 14:58:42"
+        },
+        {
+            "user_email": "user@user.com",
+            "topic": "Personal",
+            "title": "Buy groceries",
+            "content": "<p>Milk, eggs, bread, coffee.</p>",
+            "status": "todo",
+            "priority": "low",
+            "reminder_at": null,
+            "created_at": "2026-11-27 14:58:42",
+            "updated_at": "2026-11-27 14:58:42"
+        },
+        {
+            "user_email": "user@user.com",
+            "topic": "General",
+            "title": "Renew domain",
+            "content": "<p>Expires next week — set up auto-renew this time.</p>",
+            "status": "done",
+            "priority": "urgent",
+            "reminder_at": "2026-11-27 11:58:42",
+            "created_at": "2026-11-26 14:58:42",
+            "updated_at": "2026-11-26 14:58:42"
+        },
+        {
+            "user_email": "user@user.com",
+            "topic": "Ideas",
+            "title": "Sketch new landing page",
+            "content": "<p>Rough wireframe only — save the polish for after client feedback.</p>",
+            "status": "todo",
+            "priority": "medium",
+            "reminder_at": null,
+            "created_at": "2026-11-25 14:58:42",
+            "updated_at": "2026-11-25 14:58:42"
+        },
+        {
+            "user_email": "user@user.com",
+            "topic": "Client work",
+            "title": "Call accountant",
+            "content": "<p>Ask about the Q3 filing deadline.</p>",
+            "status": "progress",
+            "priority": "medium",
+            "reminder_at": "2026-11-27 20:58:42",
+            "created_at": "2026-11-25 14:58:42",
+            "updated_at": "2026-11-25 14:58:42"
+        },
+        {
+            "user_email": "admin@admin.com",
+            "topic": "Notes",
+            "title": "Simple Notes.",
+            "content": "<p>Testing Notes.</p>",
+            "status": "todo",
+            "priority": "urgent",
+            "reminder_at": null,
+            "created_at": "2026-11-24 19:11:14",
+            "updated_at": "2026-11-27 16:24:17"
+        }
+    ]
+}

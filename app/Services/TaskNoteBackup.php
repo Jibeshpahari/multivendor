@@ -59,15 +59,18 @@ class TaskNoteBackup
 
     /**
      * Read JSON file -> DB. Only inserts what is missing; never overwrites existing rows.
+     * Pass a path to restore from an uploaded file; null = the default server backup.
      * Returns ['topics' => n, 'notes' => n, 'skipped' => n].
      */
-    public function import(): array
+    public function import(?string $path = null): array
     {
-        if (!File::exists(self::path())) {
-            throw new \RuntimeException('No backup file found at ' . self::path());
+        $path ??= self::path();
+
+        if (!File::exists($path)) {
+            throw new \RuntimeException('No backup file found at ' . $path);
         }
 
-        $data = json_decode(File::get(self::path()), true);
+        $data = json_decode(File::get($path), true);
         if (!is_array($data)) {
             throw new \RuntimeException('Backup file is not valid JSON.');
         }
@@ -79,7 +82,8 @@ class TaskNoteBackup
         DB::transaction(function () use ($data, $users, $onlyOne, &$result) {
             $resolveUser = fn($email) => $users[$email] ?? $onlyOne;
 
-            $ensureTopic = function (int $userId, string $name, $created = null, $updated = null) use (&$result) {
+            // No type on $userId: your user IDs may be strings (UUID/ULID) or ints.
+            $ensureTopic = function ($userId, string $name, $created = null, $updated = null) use (&$result) {
                 $id = DB::table('task_note_topics')->where('user_id', $userId)->where('name', $name)->value('id');
                 if ($id) return $id;
 

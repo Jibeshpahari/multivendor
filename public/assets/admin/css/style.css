@@ -2258,7 +2258,7 @@ table td .form-check-input[type="checkbox"]:focus-visible {
 
 .pagination-wrap .form-select {
     border: 2px solid #dee2e6;
-    padding: .45rem 1.65rem 0.45rem 0.8rem;
+    padding: .45rem 1.85rem 0.45rem 0.8rem;
     margin-left: 5px;
     border-radius: 6px;
 }

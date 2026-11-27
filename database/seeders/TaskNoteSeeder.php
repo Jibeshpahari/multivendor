@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Seeders\Admin;
+namespace Database\Seeders;
 
 use App\Models\Admin\TaskNote;
 use App\Models\Admin\TaskNoteTopic;
@@ -14,7 +14,7 @@ class TaskNoteSeeder extends Seeder
      */
     public function run(): void
     {
-        $user = User::where('email', 'user@user.com')->firstOrFail();
+        $user = User::where('email', '=', 'user@user.com', 'and')->firstOrFail();
 
         $topics = collect(['General', 'Client work', 'Personal', 'Ideas'])
             ->mapWithKeys(fn($name) => [

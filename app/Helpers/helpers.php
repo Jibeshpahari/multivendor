@@ -139,30 +139,3 @@ if (!function_exists('getAvatarColor')) {
         return $palette[crc32((string) $seed) % count($palette)];
     }
 }
-
-if (! function_exists('syncBackup')) {
-    function syncBackup(): void
-    {
-        try {
-            app(TaskNoteBackup::class)->export();
-        } catch (Throwable $e) {
-            report($e);
-        }
-    }
-}
-
-if (! function_exists('restore')) {
-    function restore(TaskNoteBackup $backup)
-    {
-        try {
-            $r = $backup->import();
-
-            return response()->json([
-                'success' => true,
-                'message' => "Restored {$r['notes']} notes and {$r['topics']} topics.",
-            ]);
-        } catch (Throwable $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
-        }
-    }
-}

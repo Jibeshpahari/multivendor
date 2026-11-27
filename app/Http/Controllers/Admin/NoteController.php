@@ -6,6 +6,7 @@ use App\Enums\SettingKey;
 use App\Http\Controllers\Controller;
 use App\Models\Admin\TaskNote;
 use App\Models\Admin\TaskNoteTopic;
+use App\Services\TaskNoteBackup;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -108,6 +109,7 @@ class NoteController extends Controller
                 ]
             );
             DB::commit();
+            $this->syncBackup();
 
             $taskNote->is_overdue = $taskNote->reminder_at
                 && $taskNote->status !== 'done'
@@ -149,6 +151,7 @@ class NoteController extends Controller
             ]);
 
             DB::commit();
+            $this->syncBackup();
             return response()->json([
                 'success' => true,
                 'message' => "Topic \"{$taskNoteTopic->name}\" Added",
@@ -179,6 +182,7 @@ class NoteController extends Controller
         $taskNote = TaskNote::where('user_id', $userId)->where('id', $validated['id'])->firstOrFail();
 
         $taskNote->update(['status' => $validated['status']]);
+        $this->syncBackup();
 
         return response()->json([
             'success' => true,
@@ -190,31 +194,48 @@ class NoteController extends Controller
         ]);
     }
 
-    public function restore(Request $request)
+    public function restore(Request $request, TaskNoteBackup $backup) {
+        $request->validate([
+            'backup_file' => 'nullable|file|max:10240',
+        ]);
+
+        try {
+            $path = null;
+
+            if ($request->hasFile('backup_file')) {
+                $file = $request->file('backup_file');
+                if (strtolower($file->getClientOriginalExtension()) !== 'json') {
+                    return response()->json(['success' => false, 'message' => 'Please upload a .json file.'], 422);
+                }
+                $path = $file->getRealPath();
+            }
+
+            $r = $backup->import($path);
+            $this->syncBackup();
+
+            return response()->json([
+                'success' => true,
+                'message' => "Restored {$r['notes']} notes and {$r['topics']} topics.",
+            ]);
+        } catch (Throwable $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
+    }
+
+    public function download(TaskNoteBackup $backup)
     {
-        $userId = auth('web')->id();
-        $validated = $request->validate([
-            'id' => [
-                'required',
-                Rule::exists('task_notes', 'id')->where('user_id', $userId),
-            ],
-        ]);
+        $this->syncBackup();
+        abort_unless(file_exists(TaskNoteBackup::path()), 404, 'No backup file yet.');
 
-        $taskNote = TaskNote::withTrashed()
-            ->where('user_id', $userId)
-            ->where('id', $validated['id'])
-            ->firstOrFail();
+        return response()->download(TaskNoteBackup::path(), 'task_notes_' . now()->format('Ymd_His') . '.json');
+    }
 
-        $taskNote->restore();
-        $topics = TaskNoteTopic::where('user_id', $userId)->orderBy('name')->get();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Note restored successfully.',
-            'html' => view('admin.tasknote.partials.note-card', [
-                'note' => $taskNote,
-                'topics' => $topics,
-            ])->render(),
-        ]);
+    private function syncBackup(): void
+    {
+        try {
+            app(TaskNoteBackup::class)->export();
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 }

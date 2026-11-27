@@ -161,7 +161,8 @@
             <div class="list-count" id="listCount">{{ $notes->total() }} note{{ $notes->total() === 1 ? '' : 's' }}
             </div>
             <div class="header-actions">
-                <button class="btn-icon-outline" id="btnRestoreNotes" title="Restore notes from backup" type="button">
+                <button class="btn-icon-outline" type="button" data-bs-toggle="modal" data-bs-target="#restoreModal"
+                    title="Backup & restore">
                     <i class="fa-solid fa-cloud-arrow-down"></i>
                 </button>
                 <button class="btn-new-note-main" id="btnNewNoteMain"><i class="fa-solid fa-plus"></i> New note</button>
@@ -299,6 +300,43 @@
             </div>
         </div>
     </div>
+
+    <div class="modal fade" id="restoreModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Backup & restore</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2" style="font-size:13px;">
+                        <strong>Option 1:</strong> restore from the server backup
+                        <code>database/backups/task_notes.json</code>
+                    </p>
+                    <button class="btn btn-dark-primary mb-3" id="btnRestoreServer" type="button">
+                        Restore from server backup
+                    </button>
+
+                    <hr>
+
+                    <p class="mb-2" style="font-size:13px;"><strong>Option 2:</strong> upload a backup file</p>
+                    <input type="file" class="form-control mb-2" id="restoreFile" accept=".json,application/json">
+                    <button class="btn btn-outline-soft" id="btnRestoreUpload" type="button">
+                        Upload & restore
+                    </button>
+
+                    <hr>
+                    <a href="{{ route('admin.notes.backup.download') }}" style="font-size:13px;">
+                        <i class="fa-solid fa-download"></i> Download current backup
+                    </a>
+                    <p class="mt-3 mb-0" style="font-size:12px; color:var(--ink-faint);">
+                        Restore only adds missing notes. Existing notes are never overwritten.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
 @endsection
 
 @push('css')
@@ -414,9 +452,9 @@
         }
 
         /* Base topic-dot shape/color — shared by filter bar dropdown,
-                                               editor topic picker, AND the note-card partial. Kept here
-                                               (not in note-card.blade.php) because the filter bar renders
-                                               even when there are zero notes. */
+                                                           editor topic picker, AND the note-card partial. Kept here
+                                                           (not in note-card.blade.php) because the filter bar renders
+                                                           even when there are zero notes. */
         .topic-dot {
             width: 9px;
             height: 9px;
@@ -1192,13 +1230,15 @@
                 }
             });
 
-            $('#btnRestoreNotes').on('click', function() {
-                if (!confirm('Restore notes from the backup file? Existing notes will not be overwritten.')) return;
-                const $btn = $(this).prop('disabled', true);
-
+            // ---------- Backup & restore ----------
+            function runRestore(formData, $btn) {
+                $btn.prop('disabled', true);
                 $.ajax({
                     url: "{{ route('admin.notes.restore') }}",
                     method: 'POST',
+                    data: formData,
+                    processData: false, // required for FormData
+                    contentType: false, // required for FormData
                     dataType: 'json',
                     success: function(data) {
                         notify(data.success ? 'success' : 'error', data.message, 'toast');
@@ -1211,7 +1251,23 @@
                         $btn.prop('disabled', false);
                     }
                 });
+            }
+
+            $('#btnRestoreServer').on('click', function() {
+                runRestore(new FormData(), $(this));
             });
+
+            $('#btnRestoreUpload').on('click', function() {
+                const file = $('#restoreFile')[0].files[0];
+                if (!file) {
+                    notify('error', 'Choose a .json backup file first.', 'toast');
+                    return;
+                }
+                const fd = new FormData();
+                fd.append('backup_file', file);
+                runRestore(fd, $(this));
+            });
+            // ---------- end backup & restore ----------
 
             let topics = @json($topics->map(fn($t) => ['id' => $t->id, 'name' => $t->name, 'colorClass' => 'dot-topic-' . $t->id % 7]));
 
@@ -1582,9 +1638,8 @@
                 openEditor();
             }
 
-            // Clicking the card body now opens the editor directly —
-            // no separate view-only modal step. Clicks on the action
-            // buttons (Done/Undo) are excluded so they don't also open it.
+            // Clicking the card body opens the editor directly.
+            // Clicks on the action buttons (Done/Undo) are excluded.
             $(document).on('click', '.note-card', function(e) {
                 if ($(e.target).closest('.note-card-actions').length) return;
                 loadNoteIntoEditor($(this));

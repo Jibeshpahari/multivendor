@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Database\Seeders\Admin\TaskNoteSeeder;
+use Database\Seeders\Admin\SiteSettingSeeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
             VendorSeeder::class,
             CategorySeeder::class,
             TaskNoteSeeder::class,
+            SiteSettingSeeder::class,
         ]);
 
         if (file_exists(\App\Services\TaskNoteBackup::path())) {

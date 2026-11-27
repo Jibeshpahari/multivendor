@@ -2,80 +2,52 @@
 
 
 @section('content')
-    <div class="card p-3">
 
-        <div class="card-header py-3 px-0 pt-0">
-            <form action="" method="GET" class="" autocomplete="off">
-                <div class="row">
-                    <div class="col-2">
-                        <select class="form-select" name="status" id="status">
-                            <option value="" disabled selected hidden>Status</option>
-                            <option value="approved">Approved</option>
-                            <option value="pending_approval">Pending Approval</option>
-                            <option value="rejected">Rejected</option>
-                        </select>
-                    </div>
-                    <div class="col-2">
-                        <select class="form-select" name="date_sort" id="sort">
-                            <option value="" disabled selected hidden>Sort By</option>
-                            <option value="date_asc">Date (Oldest First)</option>
-                            <option value="date_desc">Date (Newest First)</option>
-                            <option value="name_asc">Name (A-Z)</option>
-                            <option value="name_desc">Name (Z-A)</option>
-                        </select>
-                    </div>
-                    <div class="col-2">
-                        <select class="form-select" name="category" id="category">
-                            <option value="" disabled selected hidden>Category</option>
-                            <option value="date_asc">Category 1</option>
-                            <option value="date_desc">Category 2</option>
-                            <option value="name_asc">Category 3</option>
-                            <option value="name_desc">Category 4</option>
-                        </select>
-                    </div>
-                    <div class="col-2">
-                        <button type="submit" class="btn btn-secondary bg-secondary-gradient btn-sm">
-                            <i class="fa-solid fa-filter me-1"></i>
-                            Filter
-                        </button>
-                    </div>
-                    <div class="col-2">
-
-                    </div>
-                    <div class="col-2">
-                        <div class="text-end">
-                            <a href="{{ route('admin.products.add') }}" class="btn btn-primary bg-primary-gradient btn-sm">
-                                <i class="fa-solid fa-plus me-1"></i>
-                                Add Product
-                            </a>
-                        </div>
-                    </div>
+    <div class="card filter-option-card p-3 mb-3">
+        <form action="" method="GET" class="" autocomplete="off">
+            <div class="row">
+                <div class="col-2">
+                    <select class="form-select" name="status" id="status">
+                        <option value="" disabled="" selected="" hidden="">Status</option>
+                        <option value="approved">Approved</option>
+                        <option value="pending_approval">Pending Approval</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
                 </div>
-            </form>
+                <div class="col-2">
+                    <select class="form-select" name="date_sort" id="sort">
+                        <option value="" disabled="" selected="" hidden="">Sort By</option>
+                        <option value="date_asc">Date (Oldest First)</option>
+                        <option value="date_desc">Date (Newest First)</option>
+                        <option value="name_asc">Name (A-Z)</option>
+                        <option value="name_desc">Name (Z-A)</option>
+                    </select>
+                </div>
+                <div class="col-2">
+                    <input type="date" class="form-control datepicker" value="" name="start_date"
+                        data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Added From (Start Date)"
+                        readonly="" aria-haspopup="dialog" aria-expanded="false">
+                </div>
+                <div class="col-2">
+                    <input type="date" class="form-control datepicker" value="" name="end_date"
+                        data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Added To (End Date)" readonly=""
+                        aria-haspopup="dialog" aria-expanded="false">
+                </div>
+                <div class="col-2">
+                    <button type="submit" class="btn btn-secondary bg-secondary-gradient btn-sm">
+                        <i class="fa-solid fa-filter me-1"></i>
+                        Filter
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="card p-3">
+        <div class="card-header py-3 px-0 pt-0">
         </div>
 
         <div class="card-body px-0 py-3">
-            {{-- Bulk Select Bar --}}
-            <div class="bg-dark text-white rounded-3 mb-3 bulk-bar d-flex justify-conent-between d-none" id="bulkBar">
-                <div class="align-content-center">
-                    <span class="me-auto fw-semibold bulk-count" id="bulkCount">9 selected</span>
-                </div>
-                <div class="btn-group ms-auto" role="group" aria-label="Bulk actions">
-                    <button class="btn btn-sm btn-dark bulk-archive">
-                        <i class="fa-solid fa-box-archive"></i> Archive
-                    </button>
-                    <button class="btn btn-sm btn-dark bulk-export">
-                        <i class="fa-solid fa-file-export"></i> Export
-                    </button>
-                    <button class="btn btn-sm btn-danger bulk-delete">
-                        <i class="fa-solid fa-trash"></i> Delete
-                    </button>
-                    <button class="btn btn-sm btn-link text-white text-decoration-underline" id="bulkClear"> Clear
-                    </button>
-                </div>
-
-            </div>
-
             <table class="table table-hover table-bordered align-middle mb-0" id="categoryTable">
                 <thead>
                     <tr>
@@ -171,7 +143,6 @@
                             </div>
                         </td>
                     </tr>
-
                 </tbody>
                 <tbody>
                     @forelse ($products as $product)
@@ -181,8 +152,8 @@
                             </td>
                             <td>
                                 <div class="d-flex align-items-start gap-2">
-                                    <img src="{{ Storage::url($product->productMedia[0]['path'] ?? '') }}"
-                                        alt="" class="thumbnail-image">
+                                    <img src="{{ Storage::url($product->productMedia[0]['path'] ?? '') }}" alt=""
+                                        class="thumbnail-image">
 
                                     <div class="p-name-cell">
                                         <p class="product-name" title="{{ $product->name }}">
@@ -208,7 +179,8 @@
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end do-menu" style="">
                                         <li>
-                                            <a class="do-item do-item--edit edit-action" href="{{ route('admin.products.edit', $product->id) }}">
+                                            <a class="do-item do-item--edit edit-action"
+                                                href="{{ route('admin.products.edit', $product->id) }}">
                                                 <span class="do-badge do-badge--edit"><i
                                                         class="fa-solid fa-pen"></i></span>
                                                 <span>Edit</span>
@@ -238,7 +210,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7">No Data</td>
+                            <td colspan="8" class="text-center bg-emphasis-dark">No Data</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -250,156 +222,26 @@
         </div>
     </div>
 
-    {{-- <div class="modal fade" id="subModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="modalParentName">Subcategories</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <table class="w-100 table table-bordered table-hover align-middle mb-0" id="subTable"
-                        data-edit-url-template="{{ route('admin.categories.edit', ':slug') }}">
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th style="width:140px;">Products</th>
-                                <th style="width:100px;">Status</th>
-                                <th style="width:90px;">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="subTableBody">
-                            <!-- spinner injected here on open, replaced once data arrives -->
-                        </tbody>
-                    </table>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                </div>
-            </div>
+    {{-- Bulk Select Bar --}}
+    <div class="bg-dark text-white rounded-3 mb-3 bulk-bar d-flex justify-conent-between d-none" id="bulkBar">
+        <div class="align-content-center">
+            <span class="me-auto fw-semibold bulk-count" id="bulkCount">9 selected</span>
         </div>
-    </div> --}}
+        <div class="btn-group ms-auto" role="group" aria-label="Bulk actions">
+            <button class="btn btn-sm btn-dark bulk-archive">
+                <i class="fa-solid fa-box-archive"></i> Archive
+            </button>
+            <button class="btn btn-sm btn-dark bulk-export">
+                <i class="fa-solid fa-file-export"></i> Export
+            </button>
+            <button class="btn btn-sm btn-danger bulk-delete">
+                <i class="fa-solid fa-trash"></i> Delete
+            </button>
+            <button class="btn btn-sm btn-link text-white text-decoration-underline" id="bulkClear"> Clear </button>
+        </div>
+    </div>
 @endsection
 
-{{-- 
-@push('js')
-    <script>
-        $(document).on('click', '.sub-category-badge', function() {
-            const slug = $(this).data('slug');
-            const name = $(this).data('name');
-
-            $('#modalParentName').text(name + ' — Subcategories');
-
-            // show Bootstrap spinner while fetching
-            $('#subTableBody').html(`
-                <tr>
-                    <td colspan="4" class="text-center py-4">
-                        <div class="spinner-border text-primary" role="status">
-                            <span class="visually-hidden">Loading...</span>
-                        </div>
-                    </td>
-                </tr>
-            `);
-
-            $.ajax({
-                url: "{{ route('admin.categories.subcategories', ':slug') }}".replace(':slug', slug),
-                method: 'GET',
-                dataType: 'json',
-                success: function(data) {
-                    const $body = $('#subTableBody');
-                    const editUrlTemplate = $('#subTable').data('edit-url-template');
-
-                    if (!data.subcategories.length) {
-                        $body.html(
-                            `<tr><td colspan="4" class="text-center text-muted py-3">No subcategories found</td></tr>`
-                        );
-                        return;
-                    }
-
-                    const rows = data.subcategories.map(item => {
-                        const editUrl = editUrlTemplate.replace(':slug', item.slug);
-
-                        return `
-                    <tr>
-                        <td>${item.name}</td>
-                        <td>${item.products_count > 0 ? item.products_count + ' products' : '<span class="text-muted">None</span>'}</td>
-                        <td>
-                            <input class="form-check-input switch switch-sm" type="checkbox" role="switch"
-                                data-bs-toggle="status" data-slug="${item.slug}"
-                                ${item.is_active ? 'checked' : ''}>
-                        </td>
-                        <td class="text-center">
-                            <a class="do-item do-item--edit edit-action" href="${editUrl}" data-slug="${item.slug}">
-                                <span class="do-badge do-badge--edit"><i class="fa-solid fa-pen"></i></span>
-                            </a>
-                        </td>
-                    </tr>
-                `;
-                    }).join('');
-
-                    $body.html(rows);
-                },
-                error: function() {
-                    $('#subTableBody').html(
-                        `<tr><td colspan="4" class="text-center text-danger py-3">Failed to load subcategories</td></tr>`
-                    );
-                }
-            });
-        });
-
-        $(document).on('change', '[data-bs-toggle="status"]', function() {
-            let status = $(this).is(':checked') ? 1 : 0;
-            let slug = $(this).data('slug');
-
-            $.ajax({
-                url: "{{ route('admin.categories.toggleStatus') }}",
-                method: 'POST',
-                dataType: 'json',
-                data: {
-                    slug,
-                    status
-                },
-                success: function(data) {
-                    if (data.success) {
-                        notify('success', data.message, 'toast');
-                    } else {
-                        $toggle.prop('checked', !$toggle.is(':checked'));
-                        notify('error', data.message, 'toast');
-                    }
-                },
-                error: function(error) {
-                    $toggle.prop('checked', !$toggle.is(':checked'));
-                    notify('error', error.responseJSON?.message || 'Failed to update', 'toast');
-                }
-            });
-        });
-
-        $(function() {
-            $('[data-select-all]').each(function() {
-                const $master = $(this);
-                const targetSelector = $master.data('select-all');
-                const $scope = $master.closest('table').length ? $master.closest('table') : $(document);
-
-                function updateState() {
-                    const $rows = $scope.find(targetSelector);
-                    const checkedCount = $rows.filter(':checked').length;
-
-                    $master.prop('checked', $rows.length > 0 && checkedCount === $rows.length);
-                    $master.prop('indeterminate', checkedCount > 0 && checkedCount < $rows.length);
-                }
-
-                $master.on('change', function() {
-                    $scope.find(targetSelector).prop('checked', $master.is(':checked'));
-                    updateState();
-                });
-
-                $scope.on('change', targetSelector, updateState);
-
-                updateState();
-            });
-        });
-    </script>
-@endpush --}}
 
 @push('css')
     <style>
