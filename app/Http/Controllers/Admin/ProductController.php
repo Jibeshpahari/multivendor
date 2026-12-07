@@ -3,18 +3,17 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ProductRequest;
 use App\Models\Category;
 use App\Models\Product;
-use App\Models\ProductMedia;
 use App\Models\User;
-use Illuminate\Support\Str;
+use App\Services\ProductService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
-    //Product List
     public function index(Request $request)
     {
         $title = "Product List";
@@ -48,8 +47,11 @@ class ProductController extends Controller
         ];
 
         $categories = Category::active()->get();
+        $vendors = User::with('vendorProfile')->where('role', 'vendor')->orderBy('name')->get();
+        $product = new Product();
         $notes = [];
-        return view('admin.product.form', compact('title', 'nav', 'categories', 'notes'));
+
+        return view('admin.product.form', compact('title', 'nav', 'categories', 'vendors', 'product', 'notes'));
     }
 
     public function edit(Product $product)
@@ -66,9 +68,23 @@ class ProductController extends Controller
         ];
 
         $categories = Category::active()->get();
+        $vendors = User::with('vendorProfile')->where('role', 'vendor')->orderBy('name')->get();
         $media = $this->getMedia($product);
         $notes = [];
-        return view('admin.product.form', compact('title', 'nav', 'categories', 'product', 'media', 'notes'));
+
+        return view('admin.product.form', compact('title', 'nav', 'categories', 'vendors', 'product', 'media', 'notes'));
+    }
+
+    public function save(ProductRequest $request, ProductService $service, ?Product $product = null)
+    {
+        $productId = $request->validated('product_id');
+        $product ??= $productId ? Product::findOrFail($productId) : null;
+        $data = $request->safe()->except('product_id');
+        $product = $service->save($data, $product);
+
+        return redirect()
+            ->route('admin.products.edit', $product)
+            ->with('success', 'Product saved successfully.');
     }
 
     public function addToMedia(Request $request, ?Product $product = null)
@@ -77,9 +93,7 @@ class ProductController extends Controller
             'media' => 'required|file|mimes:jpg,jpeg,png,webp,mp4|max:10240',
         ]);
 
-        if ($product) {
-            abort_if($product->vendor_id !== auth('web')->id(), 403);
-        } else {
+        if (!$product) {
             $product = Product::create([
                 'vendor_id' => auth('web')->id(),
                 'name'      => 'Untitled product',
@@ -89,7 +103,7 @@ class ProductController extends Controller
         }
 
         $file = $request->file('media');
-        $path = $file->store("products/{$product->slug}", 'public');
+        $path = $file->optimize('webp')->store("products/{$product->slug}", 'public');
 
         $media = $product->productMedia()->create([
             'path' => $path,
@@ -97,7 +111,7 @@ class ProductController extends Controller
         ]);
 
         return response()->json([
-            'product_id' => $product->uuid,
+            'product_id' => $product->id,
             'media'      => [
                 'id'   => $media->id,
                 'name' => $file->getClientOriginalName(),
@@ -107,7 +121,8 @@ class ProductController extends Controller
         ], 201);
     }
 
-    protected function getMedia( Product $product, ?string $type = null, ?int $variantId = null, ?int $limit = null, bool $ordered = true): Collection {
+    protected function getMedia(Product $product, ?string $type = null, ?int $variantId = null, ?int $limit = null, bool $ordered = true): Collection
+    {
         return $product->productMedia()
             ->ofType($type)
             ->forVariant($variantId)
@@ -116,5 +131,9 @@ class ProductController extends Controller
             ->get();
     }
 
-
+    public function delete(Product $product)
+    {
+        $product->delete();
+        return redirect()->route('admin.products.index')->with('success', 'Product deleted successfully.');
+    }
 }

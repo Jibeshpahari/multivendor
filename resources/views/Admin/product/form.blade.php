@@ -20,7 +20,9 @@
         ];
     @endphp
 
-    <div class="row g-3">
+    <form method="POST" action="{{ route('admin.products.save', $product->exists ? $product : null) }}">
+        @csrf
+        <div class="row g-3">
 
         <div class="col-8">
             <div id="col8SortArea">
@@ -32,7 +34,7 @@
                             <div class="form-group col-12">
                                 <label for="name" class="form-label">Product Name</label>
                                 <input type="text" class="form-control" name="name" id="name"
-                                    value="{{ old('name') }}" placeholder="Enter product name">
+                                    value="{{ old('name', $product->name) }}" placeholder="Enter product name">
                                 @error('name')
                                     <span class="error">{{ $message }}</span>
                                 @enderror
@@ -40,8 +42,17 @@
 
                             <div class="form-group col-12">
                                 <label for="description" class="form-label">Description</label>
-                                <textarea class="form-control" id="description" name="description" rows="3">{{ old('description') }}</textarea>
+                                <textarea class="form-control" id="description" name="description" rows="3">{{ old('description', $product->description) }}</textarea>
                                 @error('description')
+                                    <span class="error">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                            <div class="form-group col-12">
+                                <label for="brand" class="form-label">Brand</label>
+                                <input type="text" class="form-control" name="brand" id="brand"
+                                    value="{{ old('brand', $product->brand) }}" placeholder="Enter brand">
+                                @error('brand')
                                     <span class="error">{{ $message }}</span>
                                 @enderror
                             </div>
@@ -50,8 +61,11 @@
                                 <label class="field-label text-ink-3" for="priceInput">Price</label>
                                 <div class="input-group">
                                     <span class="input-group-text" aria-hidden="true">$</span>
-                                    <input type="number" name="priceInput" id="priceInput" class="form-control"
-                                        min="0" step="0.01" value="1200.00" inputmode="decimal">
+                                    <input type="number" name="price" id="priceInput" class="form-control"
+                                        min="0" step="0.01" value="{{ old('price', $product->price) }}" inputmode="decimal">
+                                    @error('price')
+                                        <span class="error">{{ $message }}</span>
+                                    @enderror
                                 </div>
                             </div>
 
@@ -59,15 +73,18 @@
                                 <label class="field-label text-ink-3" for="compareAtInput">Compare at</label>
                                 <div class="input-group">
                                     <span class="input-group-text" aria-hidden="true">$</span>
-                                    <input type="number" name="compareAtInput" id="compareAtInput" class="form-control"
-                                        min="0" step="0.01" value="1200.00" inputmode="decimal">
+                                    <input type="number" name="compare_at_price" id="compareAtInput" class="form-control"
+                                        min="0" step="0.01" value="{{ old('compare_at_price', $product->compare_at_price) }}" inputmode="decimal">
+                                    @error('compare_at_price')
+                                        <span class="error">{{ $message }}</span>
+                                    @enderror
                                 </div>
                             </div>
 
                             <div class="col-12">
                                 <div class="form-check ps-0">
                                     <input class="form-check-input check-black" type="checkbox" id="chargeTax"
-                                        name="chargeTax" checked>
+                                        name="charge_tax" @checked(old('charge_tax', $product->charge_tax ?? true))>
                                     <label class="form-check-label" for="chargeTax">Charge tax for this product</label>
                                 </div>
                             </div>
@@ -101,13 +118,15 @@
 
                         <div class="status-toggle ship-toggle" role="radiogroup" aria-label="Product shipping type">
                             <label class="status-toggle-item">
-                                <input type="radio" name="ship_type" value="physical" class="status-toggle-input" checked>
+                                <input type="radio" name="ship_type" value="physical" class="status-toggle-input"
+                                    @checked(old('ship_type', $product->ship_type ?? 'physical') === 'physical')>
                                 <span class="status-toggle-button">
                                     <i class="fa-solid fa-shirt" aria-hidden="true"></i> Physical product
                                 </span>
                             </label>
                             <label class="status-toggle-item">
-                                <input type="radio" name="ship_type" value="digital" class="status-toggle-input">
+                                <input type="radio" name="ship_type" value="digital" class="status-toggle-input"
+                                    @checked(old('ship_type', $product->ship_type ?? 'physical') === 'digital')>
                                 <span class="status-toggle-button">
                                     <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Digital product
                                 </span>
@@ -118,39 +137,61 @@
                             <div class="form-group col-md-6">
                                 <label class="field-label" for="weightInput">Weight</label>
                                 <input type="number" min="0" step="0.1" inputmode="decimal"
-                                    id="weightInput" name="weight" class="form-control" value="5">
+                                    id="weightInput" name="weight" class="form-control"
+                                    value="{{ old('weight', $product->weight) }}">
+                                @error('weight')
+                                    <span class="error">{{ $message }}</span>
+                                @enderror
                             </div>
                             <div class="form-group col-md-6">
                                 <label class="field-label" for="weightUnitSelect">Unit</label>
                                 <select class="form-select" id="weightUnitSelect" name="weight_unit">
-                                    <option>Kilogram (kg)</option>
-                                    <option>Gram (g)</option>
-                                    <option>Pound (lb)</option>
+                                    <option value="kg" @selected(old('weight_unit', $product->weight_unit ?? 'kg') === 'kg')>Kilogram (kg)</option>
+                                    <option value="g" @selected(old('weight_unit', $product->weight_unit ?? 'kg') === 'g')>Gram (g)</option>
+                                    <option value="lb" @selected(old('weight_unit', $product->weight_unit ?? 'kg') === 'lb')>Pound (lb)</option>
                                 </select>
+                                @error('weight_unit')
+                                    <span class="error">{{ $message }}</span>
+                                @enderror
                             </div>
                             <div class="form-group col-md-4">
                                 <label class="form-label text-ink-3" for="lengthInput">Length</label>
                                 <input type="number" min="0" inputmode="decimal" id="lengthInput"
-                                    name="length" class="form-control" value="40">
+                                    name="length" class="form-control" value="{{ old('length', $product->length) }}">
+                                @error('length')
+                                    <span class="error">{{ $message }}</span>
+                                @enderror
                             </div>
                             <div class="form-group col-md-4">
                                 <label class="form-label text-ink-3" for="widthInput">Width</label>
                                 <input type="number" min="0" inputmode="decimal" id="widthInput" name="width"
-                                    class="form-control" value="30">
+                                    class="form-control" value="{{ old('width', $product->width) }}">
+                                @error('width')
+                                    <span class="error">{{ $message }}</span>
+                                @enderror
                             </div>
                             <div class="form-group col-md-4">
                                 <label class="form-label text-ink-3" for="heightInput">Height</label>
                                 <input type="number" min="0" inputmode="decimal" id="heightInput"
-                                    name="height" class="form-control" value="20">
+                                    name="height" class="form-control" value="{{ old('height', $product->height) }}">
+                                @error('height')
+                                    <span class="error">{{ $message }}</span>
+                                @enderror
                             </div>
                             <div class="form-group col-md-6">
                                 <label class="form-label text-ink-3" for="dimensionUnitSelect">Unit</label>
                                 <select class="form-select" id="dimensionUnitSelect" name="dimension_unit">
-                                    <option>Centimeter (cm)</option>
-                                    <option>Meter (m)</option>
-                                    <option>Inch (in)</option>
+                                    <option value="cm" @selected(old('dimension_unit', $product->dimension_unit ?? 'cm') === 'cm')>Centimeter (cm)</option>
+                                    <option value="m" @selected(old('dimension_unit', $product->dimension_unit ?? 'cm') === 'm')>Meter (m)</option>
+                                    <option value="in" @selected(old('dimension_unit', $product->dimension_unit ?? 'cm') === 'in')>Inch (in)</option>
                                 </select>
+                                @error('dimension_unit')
+                                    <span class="error">{{ $message }}</span>
+                                @enderror
                             </div>
+                            @error('ship_type')
+                                <span class="error">{{ $message }}</span>
+                            @enderror
                         </div>
 
                         <div class="alert alert-primary mt-4 p-3 d-none" id="digitalShippingFields">
@@ -166,35 +207,22 @@
         <div class="col-4">
             <div id="col4SortArea">
 
-                <div class="sortable-card" data-card-id="product-chart">
-                    <div class="card p-4 mb-3">
-                        <p class="fs-6 fw-semibold mb-1">Product Performance</p>
-                        <div class="mb-2">
-                            <span class="fs-4 fw-bold" id="perfCurrentValue">—</span>
-                            <span class="small ms-1" id="perfChangeValue"></span>
-                        </div>
-                        <div class="perf-chart">
-                            <canvas id="productPerformanceChart"></canvas>
-                        </div>
-                        <div class="text-muted small mt-2 d-none" id="perfErrorMsg">
-                            Couldn't load performance data right now.
-                        </div>
-                    </div>
-                </div>
-
                 <div class="sortable-card" data-card-id="stock">
                     <div class="card p-4 mb-3">
                         <p class="fs-6 fw-semibold">Stock</p>
                         <div class="form-group col-12 px-0">
                             <label class="field-label" for="onHandStockInput">On hand stock</label>
                             <div class="input-group">
-                                <input type="number" class="form-control" name="onHandStockInput" id="onHandStockInput"
-                                    min="0" value="" placeholder="0">
+                                <input type="number" class="form-control" name="stock" id="onHandStockInput"
+                                    min="0" value="{{ old('stock', $product->stock ?? 0) }}" placeholder="0">
                                 <button type="button" class="btn btn-dark text-nowrap" id="reorderBtn">Reorder</button>
                             </div>
+                            @error('stock')
+                                <span class="error">{{ $message }}</span>
+                            @enderror
                             <div class="form-check ps-0">
                                 <input class="form-check-input check-black" type="checkbox" id="continueSellingCheck"
-                                    name="continueSellingCheck" checked>
+                                    name="continue_selling" @checked(old('continue_selling', $product->continue_selling ?? true))>
                                 <label class="form-check-label me-0" for="continueSellingCheck">
                                     Continue selling when out of stock
                                 </label>
@@ -210,20 +238,33 @@
                             <div class="form-group px-0">
                                 <label for="sku" class="form-label">SKU</label>
                                 <input type="text" class="form-control" name="sku" id="sku"
-                                    value="{{ old('sku') }}">
+                                    value="{{ old('sku', $product->sku) }}">
                                 @error('sku')
                                     <span class="error">{{ $message }}</span>
                                 @enderror
-                                <span class="info-dot ms-1" data-bs-toggle="tooltip" data-bs-placement="top"
-                                    title="custom made by me" aria-label="Info: custom made by me">i</span>
                             </div>
 
-                            @foreach (['category' => 'Category', 'type' => 'Type', 'vendor' => 'Vendor', 'tags' => 'Tags'] as $field => $label)
+                            @foreach (['category_id' => 'Category', 'vendor_id' => 'Vendor'] as $field => $label)
                                 <div class="form-group px-0">
                                     <label for="{{ $field }}" class="form-label">{{ $label }}</label>
-                                    <select name="{{ $field }}" id="{{ $field }}" class="form-select"
-                                        {{ $field === 'type' ? 'disabled' : '' }}>
-                                        <option value=""></option>
+                                    <select name="{{ $field }}" id="{{ $field }}" class="form-select">
+                                        @if ($field === 'category_id')
+                                            <option value="">Select a category</option>
+                                            @foreach ($categories as $category)
+                                                <option value="{{ $category->id }}" class="text-capitalize"
+                                                    @selected((string) old('category_id', $product->category_id) === (string) $category->id)>
+                                                    {{ $category->name }}
+                                                </option>
+                                            @endforeach
+                                        @else
+                                            <option value="">Select a vendor</option>
+                                            @foreach ($vendors as $vendor)
+                                                <option value="{{ $vendor->id }}"
+                                                    @selected((string) old('vendor_id', $product->vendor_id) === (string) $vendor->id)>
+                                                    {{ $vendor->vendorProfile?->store_name ?: $vendor->name }}
+                                                </option>
+                                            @endforeach
+                                        @endif
                                     </select>
                                     @error($field)
                                         <span class="error">{{ $message }}</span>
@@ -241,31 +282,30 @@
             <div class="card p-4 mb-3 notes-card">
                 <p class="fs-6 fw-semibold">Notes</p>
                 <div class="card-body p-0">
-                    <div id="summernote"></div>
-                    <div class="mt-3 text-end">
-                        <button type="button" id="submitNoteBtn" class="btn btn-dark btn-sm">Submit</button>
-                    </div>
-                    <div id="summernote-result"></div>
+                    <textarea class="form-control" id="summernote" name="notes">{{ old('notes', $product->notes) }}</textarea>
+                    @error('notes')
+                        <span class="error">{{ $message }}</span>
+                    @enderror
                 </div>
             </div>
         </div>
     </div>
 
-    <input type="hidden" name="product_id" id="productIdInput" value="{{ $product->uuid ?? '' }}">
-    <input type="hidden" name="status" id="productStatusInput" value="draft">
+    <input type="hidden" name="product_id" id="productIdInput" value="{{ old('product_id', $product->id) }}">
     <div class="sticky-action-bar">
         <div class="sticky-action-bar-inner">
-            <button type="button" class="btn btn-dark bg-dark-gradient" data-status="draft">
+            <button type="submit" name="status" value="draft" class="btn btn-dark bg-dark-gradient">
                 <i class="fas fa-file-alt me-2"></i> Save as Draft
             </button>
-            <button type="button" class="btn btn-secondary bg-secondary-gradient" data-status="scheduled">
+            <button type="submit" name="status" value="pending_approval" class="btn btn-secondary bg-secondary-gradient">
                 <i class="fas fa-calendar-alt me-2"></i> Schedule
             </button>
-            <button type="button" class="btn btn-primary bg-primary-gradient" data-status="published">
+            <button type="submit" name="status" value="active" class="btn btn-primary bg-primary-gradient">
                 <i class="fas fa-paper-plane me-2"></i> Publish
             </button>
         </div>
     </div>
+    </form>
 
     <div class="offcanvas offcanvas-end" tabindex="-1" id="variantsModal" aria-labelledby="variantsModalLabel">
         <div class="offcanvas-header">
@@ -467,10 +507,6 @@
             color: #fff;
             font-size: 11px;
             cursor: help;
-        }
-
-        .perf-chart {
-            height: 170px;
         }
 
         #summernote p {
@@ -1165,19 +1201,12 @@
         }
     </style>
 @endpush
-
 @push('js')
     <script>
         $(function() {
             'use strict';
 
             const $doc = $(document);
-
-            const $pid = $('#productIdInput');
-            if (!$pid.val()) {
-                const m = location.pathname.match(/\/edit\/([^\/?#]+)/);
-                if (m) $pid.val(m[1]);
-            }
 
             const readImageFile = (file, done) => {
                 const reader = new FileReader();
@@ -1224,142 +1253,6 @@
                     ['view', ['codeview']]
                 ]
             });
-
-            $('#submitNoteBtn').on('click', function() {
-                const $note = $('#summernote');
-                if ($note.summernote('isEmpty')) return;
-
-                const $tmp = $('<div>').html($note.summernote('code'));
-                $tmp.find('img').each(function() {
-                    $(this).replaceWith(
-                        $('<a>', {
-                            href: $(this).attr('src'),
-                            target: '_blank',
-                            rel: 'noopener noreferrer',
-                            class: 'text-secondary'
-                        }).html('<i class="fa-solid fa-image"></i> View image')
-                    );
-                });
-
-                $('#summernote-result').html($tmp.html());
-                $note.summernote('reset');
-            });
-
-            $('[data-status]').on('click', function() {
-                $('#productStatusInput').val($(this).data('status'));
-            });
-
-            (function() {
-                const canvas = document.getElementById('productPerformanceChart');
-                if (!canvas) return;
-
-                const fmtDay = d => d.toLocaleDateString(undefined, {
-                    month: 'short',
-                    day: 'numeric'
-                });
-
-                const fetchSeries = () => fetch(
-                        'https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=14&interval=daily'
-                    )
-                    .then(res => {
-                        if (!res.ok) throw new Error('Request failed: ' + res.status);
-                        return res.json();
-                    })
-                    .then(data => {
-                        const points = data.prices || [];
-                        if (!points.length) throw new Error('Empty series');
-                        return {
-                            labels: points.map(p => fmtDay(new Date(p[0]))),
-                            values: points.map(p => p[1])
-                        };
-                    });
-
-                function fallbackSeries() {
-                    const labels = [];
-                    const values = [];
-                    let value = 800 + Math.random() * 200;
-                    for (let i = 13; i >= 0; i--) {
-                        const d = new Date();
-                        d.setDate(d.getDate() - i);
-                        value = Math.max(50, value + (Math.random() - 0.45) * 40);
-                        labels.push(fmtDay(d));
-                        values.push(Math.round(value * 100) / 100);
-                    }
-                    return {
-                        labels,
-                        values
-                    };
-                }
-
-                function render(series) {
-                    const first = series.values[0];
-                    const last = series.values[series.values.length - 1];
-                    const pct = first ? ((last - first) / first) * 100 : 0;
-
-                    $('#perfCurrentValue').text('$' + last.toLocaleString(undefined, {
-                        maximumFractionDigits: 2
-                    }));
-                    $('#perfChangeValue')
-                        .text((pct >= 0 ? '+' : '') + pct.toFixed(2) + '%')
-                        .css('color', pct >= 0 ? '#0f9d58' : '#d93025');
-
-                    const tickFont = {
-                        font: {
-                            size: 10
-                        }
-                    };
-
-                    new Chart(canvas, {
-                        type: 'line',
-                        data: {
-                            labels: series.labels,
-                            datasets: [{
-                                data: series.values,
-                                borderColor: '#111',
-                                backgroundColor: 'rgba(17,17,17,0.08)',
-                                fill: true,
-                                tension: 0.35,
-                                pointRadius: 0,
-                                borderWidth: 2
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            maintainAspectRatio: false,
-                            plugins: {
-                                legend: {
-                                    display: false
-                                }
-                            },
-                            scales: {
-                                x: {
-                                    grid: {
-                                        display: false
-                                    },
-                                    ticks: {
-                                        maxTicksLimit: 5,
-                                        ...tickFont
-                                    }
-                                },
-                                y: {
-                                    grid: {
-                                        color: '#f1f1f1'
-                                    },
-                                    ticks: tickFont
-                                }
-                            }
-                        }
-                    });
-                }
-
-                fetchSeries()
-                    .catch(fallbackSeries)
-                    .then(series => {
-                        if (typeof Chart === 'undefined') throw new Error('Chart.js not loaded');
-                        render(series);
-                    })
-                    .catch(() => $('#perfErrorMsg').removeClass('d-none'));
-            })();
 
             (function() {
                 const MOVE_BUTTONS =
@@ -1408,7 +1301,8 @@
                     cards().forEach(addMoveButtons);
 
                     (store.load(storageKey) || []).forEach(id => {
-                        const el = box.querySelector(':scope > .sortable-card[data-card-id="' + id + '"]');
+                        const el = box.querySelector(':scope > .sortable-card[data-card-id="' + id +
+                            '"]');
                         if (el) box.appendChild(el);
                     });
 
@@ -1484,7 +1378,8 @@
 
                     $comboRows.empty().append(combos.map(combo => {
                         const pills = combo.map(c =>
-                            $('<span class="variant-pill"></span>').text(c.type + ': ' + c.value)[0]
+                            $('<span class="variant-pill"></span>').text(c.type + ': ' +
+                                c.value)[0]
                             .outerHTML
                         ).join('');
                         return comboRow(pills);

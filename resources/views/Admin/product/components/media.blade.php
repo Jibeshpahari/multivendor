@@ -60,6 +60,87 @@
     </div>
 </div>
 
+@push('css')
+    <style>
+        /* ── Upload progress line (sits directly under the image card) ── */
+        .ml-item.is-uploading .ml-thumb {
+            pointer-events: none;
+        }
+
+        .ml-item.is-uploading .ml-thumb img {
+            opacity: .55;
+            filter: saturate(.75);
+            transition: opacity .3s ease, filter .3s ease;
+        }
+
+        .ml-bar {
+            height: 3px;
+            margin-top: 8px;
+            border-radius: 99px;
+            background: #e4e6f0;
+            overflow: hidden;
+        }
+
+        .ml-bar i {
+            display: block;
+            height: 100%;
+            width: 0;
+            border-radius: 99px;
+            background: var(--accent-dark, #0a4a6e);
+            box-shadow: 0 0 8px rgba(194, 238, 255, .9);
+            transition: width .25s cubic-bezier(.4, 0, .2, 1), background .25s ease;
+        }
+
+        .ml-item[data-state="uploading"] .ml-bar i {
+            min-width: 6%;
+        }
+
+        .ml-item[data-state="done"] .ml-bar i {
+            background: #16a34a;
+            box-shadow: 0 0 8px rgba(22, 163, 74, .35);
+        }
+
+        .ml-item[data-state="error"] .ml-bar i {
+            width: 100% !important;
+            background: #dc2626;
+            box-shadow: none;
+        }
+
+        .ml-status {
+            display: block;
+            margin-top: 4px;
+            font-size: 11px;
+            line-height: 1.3;
+            color: #8c8fa5;
+            white-space: nowrap;
+        }
+
+        .ml-item[data-state="error"] .ml-status {
+            color: #dc2626;
+        }
+
+        .ml-status a {
+            color: var(--accent-dark, #0a4a6e);
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            cursor: pointer;
+        }
+
+        .ml-status a:hover {
+            color: #0f1117;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .ml-bar i,
+            .ml-item.is-uploading .ml-thumb img {
+                transition: none;
+            }
+        }
+    </style>
+@endpush
+
 @push('js')
     <script>
         $(function() {
@@ -73,6 +154,12 @@
 
             const items = @json($mediaItems);
             const selected = new Set();
+
+            // Upload state: files shown as placeholder cards while they upload
+            const pending = [];
+            const queue = [];
+            let running = false;
+            let tidSeq = 0;
 
             const $doc = $(document);
             const $grid = $('#mediaLibGrid');
@@ -88,6 +175,7 @@
             };
 
             const findItem = id => items.find(i => i.id === id);
+            const findPending = tid => pending.find(p => p.tid === tid);
             const imageFiles = list => Array.from(list || []).filter(f => f.type.startsWith('image/'));
 
             const uploadUrl = () => getProductId() ?
@@ -110,6 +198,7 @@
                     .prop('indeterminate', selected.size > 0 && selected.size < total);
             }
 
+            /* ── Library cards ── */
             function buildItem(item) {
                 const isSelected = selected.has(item.id);
                 const $thumb = $('<div class="ml-thumb"></div>').append(
@@ -134,12 +223,73 @@
                     .append($thumb, $('<span class="ml-name"></span>').text(item.name).attr('title', item.name));
             }
 
-            function renderGrid() {
-                $grid.empty().append(
-                    items.length ?
-                    items.map(buildItem) :
-                    '<div class="ml-empty">No images yet. Upload some above.</div>'
+            /* ── Upload placeholder cards (progress line under the card) ── */
+            function statusHtml(p) {
+                switch (p.state) {
+                    case 'waiting':
+                        return 'Waiting…';
+                    case 'uploading':
+                        return 'Uploading ' + p.progress + '%';
+                    case 'done':
+                        return 'Uploaded';
+                    case 'error':
+                        return 'Failed · <a data-pact="retry">Retry</a> · <a data-pact="remove">Remove</a>';
+                    default:
+                        return '';
+                }
+            }
+
+            function buildPending(p) {
+                const $thumb = $('<div class="ml-thumb"></div>').append(
+                    $('<img>').attr({
+                        src: p.preview,
+                        alt: p.file.name
+                    })
                 );
+                const $bar = $('<div class="ml-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>')
+                    .attr('aria-valuenow', p.progress)
+                    .append($('<i></i>').css('width', p.progress + '%'));
+
+                return $('<div class="ml-item is-uploading"></div>')
+                    .attr({
+                        'data-tid': p.tid,
+                        'data-state': p.state
+                    })
+                    .append(
+                        $thumb,
+                        $bar,
+                        $('<span class="ml-name"></span>').text(p.file.name).attr('title', p.file.name),
+                        $('<span class="ml-status"></span>').html(statusHtml(p))
+                    );
+            }
+
+            // Update one placeholder in place (no full re-render, so the bar animates smoothly)
+            function paint(p) {
+                const $el = $grid.find('[data-tid="' + p.tid + '"]');
+                if (!$el.length) return;
+                $el.attr('data-state', p.state);
+                $el.find('.ml-bar').attr('aria-valuenow', p.progress)
+                    .find('i').css('width', p.progress + '%');
+                $el.find('.ml-status').html(statusHtml(p));
+            }
+
+            function removePending(p) {
+                const idx = pending.indexOf(p);
+                if (idx > -1) pending.splice(idx, 1);
+                const qIdx = queue.indexOf(p);
+                if (qIdx > -1) queue.splice(qIdx, 1);
+                if (p.preview) URL.revokeObjectURL(p.preview);
+            }
+
+            function renderGrid() {
+                $grid.empty();
+
+                if (!items.length && !pending.length) {
+                    $grid.append('<div class="ml-empty">No images yet. Upload some above.</div>');
+                } else {
+                    $grid.append(pending.map(buildPending), items.map(buildItem));
+                }
+
                 syncToolbar();
                 $doc.trigger('media:changed');
             }
@@ -167,45 +317,94 @@
                 });
             }
 
-            function uploadFiles(files) {
-                const queue = imageFiles(files);
+            /* ── Upload queue (one at a time, so the first upload can create the product id) ── */
+            function processQueue() {
+                if (running) return;
+                const p = queue.shift();
+                if (!p) return;
 
-                const uploadNext = () => {
-                    const file = queue.shift();
-                    if (!file) return;
+                running = true;
+                p.state = 'uploading';
+                p.progress = 0;
+                paint(p);
 
-                    const fd = new FormData();
-                    fd.append('media', file);
-                    const pid = getProductId();
-                    if (pid) fd.append('product_id', pid);
+                const fd = new FormData();
+                fd.append('media', p.file);
+                const pid = getProductId();
+                if (pid) fd.append('product_id', pid);
 
-                    $.ajax({
-                        url: uploadUrl(),
-                        method: 'POST',
-                        data: fd,
-                        processData: false,
-                        contentType: false,
-                        headers: {
-                            'X-CSRF-TOKEN': CONFIG.csrf
+                $.ajax({
+                    url: uploadUrl(),
+                    method: 'POST',
+                    data: fd,
+                    processData: false,
+                    contentType: false,
+                    headers: {
+                        'X-CSRF-TOKEN': CONFIG.csrf
+                    },
+                    xhr: function() {
+                        const xhr = $.ajaxSettings.xhr();
+                        if (xhr.upload) {
+                            xhr.upload.addEventListener('progress', function(e) {
+                                if (!e.lengthComputable) return;
+                                // hold at 99% until the server confirms
+                                p.progress = Math.min(99, Math.round((e.loaded / e.total) * 100));
+                                paint(p);
+                            });
                         }
-                    }).done(res => {
-                        if (res.product_id) $('#productIdInput').val(res.product_id);
-                        items.unshift({
-                            id: String(res.media.id),
-                            name: res.media.name || file.name,
-                            url: res.media.url,
-                            type: res.media.type || 'image'
-                        });
-                        renderGrid();
-                    }).fail(xhr => {
-                        console.error(xhr.status, xhr.responseText);
-                        alert('Upload failed: ' + file.name);
-                    }).always(uploadNext);
-                };
+                        return xhr;
+                    }
+                }).done(res => {
+                    if (res.product_id) $('#productIdInput').val(res.product_id);
 
-                uploadNext();
+                    p.progress = 100;
+                    p.state = 'done';
+                    paint(p);
+
+                    const item = {
+                        id: String(res.media.id),
+                        name: res.media.name || p.file.name,
+                        url: res.media.url,
+                        type: res.media.type || 'image'
+                    };
+
+                    // let the finished line show briefly, then swap in the real card
+                    setTimeout(() => {
+                        removePending(p);
+                        items.unshift(item);
+                        renderGrid();
+                    }, 350);
+                }).fail(xhr => {
+                    console.error(xhr.status, xhr.responseText);
+                    p.state = 'error';
+                    paint(p);
+                }).always(() => {
+                    running = false;
+                    processQueue();
+                });
             }
 
+            function uploadFiles(files) {
+                const list = imageFiles(files);
+                if (!list.length) return;
+
+                list.forEach(file => {
+                    const p = {
+                        tid: 't' + (++tidSeq),
+                        file: file,
+                        preview: URL.createObjectURL(file),
+                        state: 'waiting',
+                        progress: 0
+                    };
+                    pending.push(p);
+                    queue.push(p);
+                });
+
+                renderGrid();
+                processQueue();
+            }
+
+            /* ── Events ── */
             const $input = $('#mediaLibFileInput');
 
             $('#mediaLibDropzone')
@@ -226,6 +425,25 @@
             $input.on('change', function() {
                 uploadFiles(this.files);
                 $(this).val('');
+            });
+
+            // Retry / remove on a failed upload
+            $grid.on('click', '[data-pact]', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const p = findPending($(this).closest('.ml-item').attr('data-tid'));
+                if (!p) return;
+
+                if ($(this).attr('data-pact') === 'retry') {
+                    p.state = 'waiting';
+                    p.progress = 0;
+                    queue.push(p);
+                    paint(p);
+                    processQueue();
+                } else {
+                    removePending(p);
+                    renderGrid();
+                }
             });
 
             $grid.on('change', '.ml-check input', function() {

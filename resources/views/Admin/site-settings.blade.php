@@ -223,9 +223,33 @@
                                         <div class="form-group">
                                             <label for="site_currency_symbol">Currency Symbol <span
                                                     class="text-danger">*</span></label>
-                                            <input type="text" class="form-control" id="site_currency_symbol"
-                                                name="site_currency_symbol"
-                                                value="{{ old('site_currency_symbol', setting('site_currency_symbol', '$')) }}">
+                                            @php $currentCurrencySymbol = old('site_currency_symbol', setting('site_currency_symbol', '$')); @endphp
+                                            <select class="form-select" id="site_currency_symbol"
+                                                name="site_currency_symbol">
+                                                <option value="$"
+                                                    {{ $currentCurrencySymbol == '$' ? 'selected' : '' }}>$</option>
+                                                <option value="€"
+                                                    {{ $currentCurrencySymbol == '€' ? 'selected' : '' }}>€</option>
+                                                <option value="£"
+                                                    {{ $currentCurrencySymbol == '£' ? 'selected' : '' }}>£</option>
+                                                <option value="₹"
+                                                    {{ $currentCurrencySymbol == '₹' ? 'selected' : '' }}>₹</option>
+                                                <option value="¥"
+                                                    {{ $currentCurrencySymbol == '¥' ? 'selected' : '' }}>¥</option>
+                                                <option value="S$"
+                                                    {{ $currentCurrencySymbol == 'S$' ? 'selected' : '' }}>S$</option>
+                                                <option value="₩"
+                                                    {{ $currentCurrencySymbol == '₩' ? 'selected' : '' }}>₩</option>
+                                                <option value="R$"
+                                                    {{ $currentCurrencySymbol == 'R$' ? 'selected' : '' }}>R$</option>
+                                                <option value="R"
+                                                    {{ $currentCurrencySymbol == 'R' ? 'selected' : '' }}>R</option>
+                                                <option value="₺"
+                                                    {{ $currentCurrencySymbol == '₺' ? 'selected' : '' }}>₺</option>
+                                                <option value="₽"
+                                                    {{ $currentCurrencySymbol == '₽' ? 'selected' : '' }}>₽</option>
+                                            </select>
+
                                             @error('site_currency_symbol')
                                                 <span class="error">{{ $message }}</span>
                                             @enderror
@@ -566,7 +590,8 @@
                             id="switchCheckDefault">
                     </div>
                     <div class="col-9 ps-3">
-                        <label class="form-check-label d-block fs-6 fw-semibold" for="switchCheckDefault">Maintenance Mode</label>
+                        <label class="form-check-label d-block fs-6 fw-semibold" for="switchCheckDefault">Maintenance
+                            Mode</label>
                         <sub>Your site is live and accessible to all users.</sub>
                     </div>
                     <div class="col-12 d-none">
@@ -576,10 +601,10 @@
             </div>
 
             <div class="card p-3">
-                    <button class="primary-btn btn btn-dark bg-black-gradient w-100">
-                        Clear Cache
-                        
-                    </button>
+                <button class="primary-btn btn btn-dark bg-black-gradient w-100">
+                    Clear Cache
+
+                </button>
             </div>
 
         </div>
@@ -605,7 +630,7 @@
         });
 
         $(function() {
-            var offlineText= 'Your site is live and accessible to all users.';
+            var offlineText = 'Your site is live and accessible to all users.';
             var liveText = 'Your site is offline for maintenance.';
 
             $('#switchCheckDefault').on('change', function() {

@@ -17,7 +17,7 @@ Route::controller(ProductController::class)->prefix('products')->name('products.
     Route::get('/add', 'add')->name('add');
     Route::get('/edit/{product}', 'edit')->name('edit');
     Route::post('/save/{product?}', 'save')->name('save');
-    Route::get('/delete/{category}', 'delete')->name('delete');
+    Route::get('/delete/{product}', 'delete')->name('delete');
     Route::post('/toggle-status', 'toggleStatus')->name('toggleStatus');
     // Media
     Route::post('/add-to-media/{product?}', 'addToMedia')->name('add.media');
@@ -63,9 +63,9 @@ Route::controller(NoteController::class)->prefix('task-notes')->name('notes.')->
     Route::post('/save/{note?}', 'save')->name('save');
     Route::post('/add-new-topic', 'addTopic')->name('add.topic');
     Route::post('mark-done', 'done')->name('mark-done');
-
     Route::post('/notes', 'store')->name('store');
     Route::post('/notes/restore', 'restore')->name('restore');
     Route::post('/notes/{id}', 'update')->name('update');
     Route::get('/notes/backup/download', 'download')->name('backup.download');
+
 });
