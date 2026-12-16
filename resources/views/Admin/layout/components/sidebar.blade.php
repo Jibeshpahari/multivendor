@@ -84,11 +84,10 @@
                 </a>
             </li>
 
-            <li class="nav-item" data-tip="Orders">
-                <a href="#">
+            <li class="nav-item {{ isActive('admin.orders.*') ? 'active' : '' }}" data-tip="Orders">
+                <a href="{{ route('admin.orders.index') }}">
                     <span class="nav-icon"><i class="fa-solid fa-bag-shopping"></i></span>
                     <span class="nav-text">Orders</span>
-                    <span class="nav-badge">5</span>
                 </a>
             </li>
 

@@ -3,6 +3,7 @@
 use App\Http\Controllers\admin\AdminController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\NoteController;
+use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\SiteSettingsController;
 use App\Http\Controllers\Admin\UserController;
@@ -22,6 +23,13 @@ Route::controller(ProductController::class)->prefix('products')->name('products.
     // Media
     Route::post('/add-to-media/{product?}', 'addToMedia')->name('add.media');
     Route::get('/get-media/{product}', 'getMedia')->name('get.media');
+});
+
+Route::controller(OrderController::class)->prefix('orders')->name('orders.')->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('/add', 'add')->name('add');
+    Route::get('/edit/{order}', 'edit')->name('edit');
+    Route::post('/save/{order?}', 'save')->name('save');
 });
 
 Route::controller(CategoryController::class)->prefix('product/categories')->name('categories.')->group( function() {

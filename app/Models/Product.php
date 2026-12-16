@@ -32,4 +32,9 @@ class Product extends Model
     {
         return $this->hasMany(ProductMedia::class, 'product_id');
     }
+
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\auth;
+namespace App\Http\Controllers\Auth;
 
 use App\Enums\SettingKey;
 use App\Http\Controllers\Controller;
@@ -167,4 +167,45 @@ class AuthController extends Controller
         return redirect()->route('admin.login.view')
             ->with('success', 'Your password has been reset successfully.');
     }
+
+    public function adminLogout(Request $request)
+    {
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('admin.login.view');
+    }
+
+    public function vendorLoginView()
+    {
+        return view('vendor.auth.login');
+    }
+
+    public function vendorLoginPost(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|string',
+            'password' => 'required|min:8',
+        ]);
+
+        $credential = filter_var($request->email, FILTER_VALIDATE_EMAIL)
+            ? ['email' => $request->email]
+            : ['id' => $request->email];
+
+        if (Auth::attempt([
+            ...$credential,
+            'password' => $request->password,
+            'role' => 'vendor',
+            'status' => 'active',
+        ], $request->boolean('remember_me'))) {
+            $request->session()->regenerate();
+
+            return redirect()->intended(route('vendor.dashboard'));
+        }
+
+        return back()->withErrors(['error' => 'The provided credentials are incorrect.'])->withInput();
+    }
+
 }
