@@ -9,11 +9,9 @@
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#ffffff" />
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="{{ asset('assets/global/images/favicon.ico') }}" />
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('assets/global/images/favicon-32x32.png') }}" />
-    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('assets/global/images/favicon-16x16.png') }}" />
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/global/images/apple-touch-icon.png') }}" />
+    <!-- Favicon set -->
+    @include('global.components.favicon')
+    
     {{-- <link rel="manifest" href="{{ asset('site.webmanifest') }}" /> --}}
 
     <title>{{ empty($title) ? '' : $title . ' | ' }}{{ setting('site_title') }}</title>

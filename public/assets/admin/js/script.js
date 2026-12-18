@@ -6,10 +6,70 @@ $(document).on('click', '[data-pw-toggle-btn]', function () {
 });
 
 const imagePlaceholder = document.currentScript.dataset.imagePlaceholder;
+const fallbackAppliedImages = new WeakSet();
 
 window.setImageFallback = function (image) {
-    if (image instanceof HTMLImageElement && image.src !== imagePlaceholder) {
-        image.src = imagePlaceholder;
+    let picture = image instanceof HTMLPictureElement ? image : image.closest?.('picture');
+    const target = picture ? picture.querySelector('img') : image;
+
+    if (!(target instanceof HTMLImageElement) || fallbackAppliedImages.has(target)) {
+        return;
+    }
+
+    fallbackAppliedImages.add(target);
+    const alreadyFallback = target.dataset.fallbackApplied === 'true';
+    const failedUrls = [];
+    const src = target.getAttribute('src');
+    const srcset = target.getAttribute('srcset');
+
+    if (target.dataset.failedSrc) {
+        failedUrls.push(target.dataset.failedSrc);
+    } else if (src && !alreadyFallback) {
+        failedUrls.push(src);
+    }
+    if (target.dataset.failedSrcset) {
+        failedUrls.push(target.dataset.failedSrcset);
+    } else if (srcset) {
+        failedUrls.push(srcset);
+    }
+
+    const sourceElements = picture?.querySelectorAll('source') || [];
+    sourceElements.forEach(function (source) {
+        const sourceSrcset = source.getAttribute('srcset');
+        if (sourceSrcset) {
+            failedUrls.push(sourceSrcset);
+            source.setAttribute('media', 'none');
+        }
+    });
+
+    if (failedUrls.length) {
+        console.warn('Image failed to load; original URL(s):', failedUrls);
+    }
+
+    if (!picture) {
+        picture = document.createElement('picture');
+        target.parentNode.insertBefore(picture, target);
+        picture.appendChild(target);
+    }
+
+    failedUrls.forEach(function (url) {
+        const duplicate = Array.from(picture.querySelectorAll('source')).some(function (source) {
+            return source.getAttribute('srcset') === url;
+        });
+        if (!duplicate) {
+            const source = document.createElement('source');
+            source.setAttribute('srcset', url);
+            source.setAttribute('media', 'none');
+            picture.insertBefore(source, target);
+        }
+    });
+
+    target.removeAttribute('data-failed-src');
+    target.removeAttribute('data-failed-srcset');
+    target.removeAttribute('data-fallback-applied');
+    target.removeAttribute('srcset');
+    if (!alreadyFallback) {
+        target.src = imagePlaceholder;
     }
 };
 
@@ -22,7 +82,7 @@ document.addEventListener('error', function (event) {
 document.querySelectorAll('img').forEach(function (image) {
     const source = image.getAttribute('src');
 
-    if (!source || !source.trim() || (image.complete && image.naturalWidth === 0)) {
+    if (image.dataset.fallbackApplied === 'true' || !source || !source.trim() || (image.complete && image.naturalWidth === 0)) {
         window.setImageFallback(image);
     }
 });

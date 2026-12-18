@@ -6,8 +6,10 @@ use App\Enums\SettingKey;
 use App\Http\Controllers\Controller;
 use App\Models\Admin\SiteSetting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 class SiteSettingsController extends Controller
@@ -30,6 +32,30 @@ class SiteSettingsController extends Controller
         // dd($setting);
 
         return view('admin.site-settings', compact('title', 'nav', 'setting'));
+    }
+
+    public function clearCache()
+    {
+        try {
+            $exitCode = Artisan::call('optimize:clear');
+
+            if ($exitCode !== 0) {
+                Log::error('Application cache clear command failed.', [
+                    'exit_code' => $exitCode,
+                    'output' => Artisan::output(),
+                ]);
+
+                return redirect()->back()->with('error', 'Unable to clear the application cache.');
+            }
+
+            return redirect()->back()->with('success', 'Application cache cleared successfully.');
+        } catch (Throwable $e) {
+            Log::error('Application cache clear command threw an exception.', [
+                'exception' => $e,
+            ]);
+
+            return redirect()->back()->with('error', 'Unable to clear the application cache.');
+        }
     }
 
     public function storeSiteSettings(Request $request)
@@ -68,13 +94,37 @@ class SiteSettingsController extends Controller
         ]);
 
         if ($request->hasFile('site_logo')) {
-            $validated['site_logo'] = $request->file('site_logo')->store('site', 'public');
+            $logo = $request->file('site_logo');
+            $logoName = 'logo.' . $logo->getClientOriginalExtension();
+
+            $logo->storeAs('site', $logoName, 'public');
+            $validated['site_logo'] = "site/{$logoName}";
         } else {
             unset($validated['site_logo']);
         }
 
         if ($request->hasFile('site_favicon')) {
-            $validated['site_favicon'] = $request->file('site_favicon')->store('site', 'public');
+            $favicon = $request->file('site_favicon');
+            $disk = Storage::disk('public');
+            $faviconNames = [
+                'favicon.ico',
+                'favicon-32x32.png',
+                'favicon-16x16.png',
+                'apple-touch-icon.png',
+            ];
+
+            foreach ($disk->files('site') as $path) {
+                if (in_array(basename($path), $faviconNames, true)) {
+                    $disk->delete($path);
+                }
+            }
+
+            $contents = file_get_contents($favicon->getRealPath());
+            foreach ($faviconNames as $name) {
+                $disk->put("site/{$name}", $contents);
+            }
+
+            $validated['site_favicon'] = 'site/favicon.ico';
         } else {
             unset($validated['site_favicon']);
         }

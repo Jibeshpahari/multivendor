@@ -128,7 +128,6 @@ class AuthController extends Controller
         return redirect()->route('admin.reset-password.view');
     }
 
-
     public function adminResetPasswordView()
     {
         return view('admin.auth.reset-password');
@@ -186,8 +185,13 @@ class AuthController extends Controller
     public function vendorLoginPost(Request $request)
     {
         $request->validate([
-            'email' => 'required|string',
+            'email'    => 'required|email',
             'password' => 'required|min:8',
+        ], [
+            'email.required'    => 'Email is required.',
+            'email.email'       => 'Please enter a valid email address.',
+            'password.required' => 'Password is required.',
+            'password.min'      => 'Password must be at least 8 characters.',
         ]);
 
         $credential = filter_var($request->email, FILTER_VALIDATE_EMAIL)
@@ -206,6 +210,17 @@ class AuthController extends Controller
         }
 
         return back()->withErrors(['error' => 'The provided credentials are incorrect.'])->withInput();
+    }
+
+    public function vendorLogout(Request $request)
+    {
+        abort_unless(Auth::user()?->role === 'vendor', 403);
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('vendor.login.view');
     }
 
 }

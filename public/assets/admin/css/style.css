@@ -83,6 +83,13 @@ html {
     white-space: nowrap;
 }
 
+.sidebar-logo-image {
+    max-width: 180px;
+    max-height: 36px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
 .logo-mark {
     width: 32px;
     height: 32px;
@@ -205,7 +212,7 @@ html {
 }
 
 .nav-section .nav-text {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 400;
     letter-spacing: .012em;
     line-height: 1.5;
@@ -430,6 +437,11 @@ html.sb-collapsed:not(.sb-peek) #sidebar .logo-text {
     opacity: 0;
 }
 
+html.sb-collapsed:not(.sb-peek) #sidebar .sidebar-logo-image {
+    width: 32px;
+    height: 32px;
+}
+
 html.sb-collapsed:not(.sb-peek) #sidebar .sub-menu {
     max-height: 0;
 }
@@ -600,6 +612,76 @@ html.sb-collapsed #main {
 
 .avatar-btn:hover {
     border-color: var(--accent);
+}
+
+.admin-user-dropdown {
+    min-width: 13.5rem;
+    margin-top: .65rem !important;
+    padding: .5rem;
+    border: 1px solid #e8edf4;
+    border-radius: .85rem;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(27, 39, 56, .14);
+}
+
+.admin-user-dropdown .dropdown-item {
+    display: flex;
+    align-items: center;
+    padding: .65rem .75rem;
+    border-radius: .55rem;
+    color: #344256;
+    font-size: .9rem;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.admin-user-dropdown .dropdown-item i {
+    width: 1.1rem;
+    color: #718198;
+}
+
+.admin-user-dropdown .dropdown-item:hover,
+.admin-user-dropdown .dropdown-item:focus {
+    color: #2457c5;
+    background: #eef4ff;
+}
+
+.admin-user-dropdown .dropdown-item:hover i,
+.admin-user-dropdown .dropdown-item:focus i {
+    color: #2457c5;
+}
+
+.admin-user-dropdown .dropdown-divider {
+    margin: .4rem .35rem;
+    border-color: #edf0f5;
+}
+
+body.dark-mode .admin-user-dropdown {
+    border-color: #374151;
+    background: #202a38;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
+}
+
+body.dark-mode .admin-user-dropdown .dropdown-item {
+    color: #d7dfeb;
+}
+
+body.dark-mode .admin-user-dropdown .dropdown-item i {
+    color: #9aa9bd;
+}
+
+body.dark-mode .admin-user-dropdown .dropdown-item:hover,
+body.dark-mode .admin-user-dropdown .dropdown-item:focus {
+    color: #a9c5ff;
+    background: #2b3b55;
+}
+
+body.dark-mode .admin-user-dropdown .dropdown-item:hover i,
+body.dark-mode .admin-user-dropdown .dropdown-item:focus i {
+    color: #a9c5ff;
+}
+
+body.dark-mode .admin-user-dropdown .dropdown-divider {
+    border-color: #374151;
 }
 
 #subnav {

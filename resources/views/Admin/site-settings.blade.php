@@ -118,7 +118,8 @@
                                             <label for="site_logo">Site Logo</label>
                                             @if (setting('site_logo'))
                                                 <div class="mb-2">
-                                                    <img src="{{ Storage::url(setting('site_logo')) }}" alt="Site Logo"
+                                                    <img src="{{ asset('storage/' . ltrim(setting('site_logo'), '/')) }}"
+                                                        alt="Site Logo"
                                                         height="50">
                                                     {{-- //TODO - Image will show on hover  --}}
                                                 </div>
@@ -137,7 +138,7 @@
                                             <label for="site_favicon">Site Favicon</label>
                                             @if (setting('site_favicon'))
                                                 <div class="mb-2">
-                                                    <img src="{{ Storage::url(setting('site_favicon')) }}"
+                                                    <img src="{{ asset('storage/' . ltrim(setting('site_favicon'), '/')) }}"
                                                         alt="Site Favicon" height="32">
                                                 </div>
                                             @endif
@@ -601,10 +602,10 @@
             </div>
 
             <div class="card p-3">
-                <button class="primary-btn btn btn-dark bg-black-gradient w-100">
+                <a href="{{ route('admin.settings.clear-cache') }}"
+                    class="primary-btn btn btn-dark bg-black-gradient w-100">
                     Clear Cache
-
-                </button>
+                </a>
             </div>
 
         </div>

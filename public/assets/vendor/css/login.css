@@ -1,7 +1,8 @@
-/* Vendor authentication */
+/* Vendor authentication — teal theme, split layout inspired by the admin login */
 :root {
     --primary: #00737A;
     --primary-hover: #005d63;
+    --primary-glow: rgba(0, 115, 122, .28);
     --soft: #D5EEEF;
     --on-soft: #04393D;
     --text: #1F1F1F;
@@ -12,7 +13,13 @@
     --input-border: #747775;
     --error: #B3261E;
     --ok: #15803d;
-    --radius-input: 10px;
+    --radius-input: 6px;
+    /* buttons, alerts, OTP boxes (same as admin) */
+    --radius-field: 6px;
+    /* text inputs (same as admin) */
+    --field-bg: #F8F9FA;
+    /* input background, white on focus (same as admin) */
+    --transition: .22s cubic-bezier(.4, 0, .2, 1);
     --font-display: 'Syne', sans-serif;
     --font-body: 'DM Sans', sans-serif;
 }
@@ -25,6 +32,7 @@
     padding: 0;
 }
 
+/* Default body = centred card (used by forgot password / OTP / reset pages) */
 body {
     font-family: var(--font-body);
     color: var(--text);
@@ -42,18 +50,210 @@ body {
     background-attachment: fixed;
 }
 
-/* Card */
+/* Pages that use the split shell */
+body:has(.auth-shell) {
+    display: block;
+    padding: 0;
+    background: var(--bg);
+}
+
+/* ═══════════════ Split shell ═══════════════ */
+.auth-shell {
+    display: grid;
+    grid-template-columns: minmax(360px, 6fr) 7fr;
+    min-height: 100vh;
+    min-height: 100svh;
+}
+
+/* ── Left brand panel ── */
+.brand-panel {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(160deg, #07494e 0%, var(--on-soft) 45%, #03282b 100%);
+    border-right: 1px solid rgba(255, 255, 255, .06);
+}
+
+.brand-panel::before {
+    /* grid texture */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+}
+
+.brand-panel::after {
+    /* glow blob */
+    content: '';
+    position: absolute;
+    width: 520px;
+    height: 520px;
+    right: -140px;
+    bottom: -140px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(213, 238, 239, .14) 0%, transparent 65%);
+    pointer-events: none;
+}
+
+.brand-inner {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 32px 40px 44px;
+}
+
+.panel-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: auto;
+}
+
+.auth-site-logo {
+    max-width: 180px;
+    max-height: 42px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.panel-logo .brand-mark {
+    background: var(--soft);
+    color: var(--on-soft);
+    box-shadow: 0 0 16px rgba(213, 238, 239, .35);
+}
+
+.panel-logo .brand-name {
+    color: #f2fafa;
+}
+
+.panel-copy {
+    padding-top: 2rem;
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    margin-bottom: 26px;
+    border-radius: 100px;
+    background: rgba(213, 238, 239, .08);
+    border: 1px solid rgba(213, 238, 239, .2);
+    color: var(--soft);
+    font-size: .8rem;
+    font-weight: 500;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--soft);
+    animation: pulse 2.4s infinite;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: .35;
+    }
+}
+
+.panel-copy h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 2.8vw, 2.6rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -.03em;
+    color: #f2fafa;
+    margin-bottom: 1rem;
+}
+
+.panel-copy>p {
+    max-width: 330px;
+    font-size: .95rem;
+    line-height: 1.65;
+    color: #b9d6d8;
+}
+
+.panel-features {
+    list-style: none;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    display: grid;
+    gap: 1.1rem;
+}
+
+.panel-features li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.panel-features i {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-input);
+    background: rgba(213, 238, 239, .1);
+    border: 1px solid rgba(213, 238, 239, .16);
+    color: var(--soft);
+    font-size: .95rem;
+}
+
+.panel-features strong {
+    display: block;
+    font-size: .95rem;
+    font-weight: 600;
+    color: #f2fafa;
+}
+
+.panel-features span {
+    display: block;
+    font-size: .85rem;
+    color: #9fc2c5;
+    margin-top: 1px;
+}
+
+/* ── Right form panel ── */
+.form-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 2rem;
+    background: var(--bg);
+}
+
+/* ═══════════════ Card ═══════════════ */
 .login-card {
     width: 100%;
-    max-width: 440px;
-    padding: 30px 32px 26px;
+    max-width: 480px;
+    padding: 30px;
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 8px;
     box-shadow: 0 24px 60px rgba(0, 0, 0, .28);
 }
 
-/* Brand row */
+.form-panel .login-card {
+    border-radius: 8px;
+    box-shadow: 0 0 5px rgba(0, 0, 0, .12);
+}
+
+/* Brand row inside the card (shown on mobile / non-split pages) */
 .brand {
     display: flex;
     align-items: center;
@@ -61,17 +261,22 @@ body {
     margin-bottom: 20px;
 }
 
+.auth-shell .brand {
+    display: none;
+}
+
 .brand-mark {
     width: 38px;
     height: 38px;
-    border-radius: 10px;
     display: grid;
     place-items: center;
+    border-radius: 10px;
     color: #fff;
     font-family: var(--font-display);
     font-weight: 800;
     font-size: 1.1rem;
     background: linear-gradient(135deg, #1aa3ab, var(--primary));
+    flex-shrink: 0;
 }
 
 .brand-name {
@@ -91,9 +296,9 @@ body {
 
 .card-header-text p {
     font-size: .95rem;
-    color: var(--muted);
-    margin-bottom: 1.2rem;
     line-height: 1.5;
+    color: var(--muted);
+    margin-bottom: 1.4rem;
 }
 
 .card-header-text p strong {
@@ -101,7 +306,7 @@ body {
     font-weight: 600;
 }
 
-/* Alerts */
+/* ═══════════════ Alerts ═══════════════ */
 .alert-custom,
 .alert-success-custom {
     display: none;
@@ -136,17 +341,19 @@ body {
     margin-top: .4rem;
 }
 
-/* Fields */
+/* ═══════════════ Fields ═══════════════ */
 .form-group {
-    margin-bottom: .95rem;
+    margin-bottom: 1rem;
 }
 
 .form-label {
     display: block;
-    font-size: .88rem;
-    font-weight: 600;
-    color: var(--text);
-    margin-bottom: .4rem;
+    font-size: .82rem;
+    font-weight: 500;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #333;
+    margin-bottom: .35rem;
 }
 
 .input-group-custom {
@@ -159,30 +366,32 @@ body {
     top: 50%;
     transform: translateY(-50%);
     color: var(--primary);
-    font-size: 1.05rem;
+    font-size: .95rem;
+    width: 1.1em;
+    text-align: center;
     pointer-events: none;
 }
 
 .form-control-custom {
     width: 100%;
-    height: 48px;
-    padding: 0 1rem 0 2.75rem;
-    background: var(--card);
+    padding: .7rem 1rem .7rem 2.75rem;
+    background: var(--field-bg);
     color: var(--text);
-    border: 1px solid var(--input-border);
-    border-radius: var(--radius-input);
+    border: 1.5px solid #cfd3d4;
+    border-radius: var(--radius-field);
     font-family: var(--font-body);
-    font-size: .97rem;
+    font-size: .95rem;
     outline: none;
-    transition: border-color .15s, box-shadow .15s;
+    transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .form-control-custom::placeholder {
-    color: #8a9093;
+    color: #9ca3af;
 }
 
 .form-control-custom:focus {
     border-color: var(--primary);
+    background: #fff;
     box-shadow: 0 0 0 3px var(--soft);
 }
 
@@ -200,9 +409,9 @@ body {
     border: 0;
     background: none;
     color: var(--muted);
-    cursor: pointer;
     font-size: 1.05rem;
-    border-radius: 8px;
+    border-radius: var(--radius-field);
+    cursor: pointer;
     transition: background .15s, color .15s;
 }
 
@@ -211,13 +420,13 @@ body {
     color: var(--on-soft);
 }
 
-/* Options */
+/* ═══════════════ Options ═══════════════ */
 .form-options {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin: .15rem 0 1.15rem;
+    margin: .15rem 0 1.3rem;
 }
 
 .custom-check {
@@ -234,10 +443,10 @@ body {
     width: 18px;
     height: 18px;
     flex-shrink: 0;
-    cursor: pointer;
     position: relative;
-    background: var(--card);
-    border: 1.5px solid var(--input-border);
+    cursor: pointer;
+    background: var(--field-bg);
+    border: 1.5px solid #cfd3d4;
     border-radius: 5px;
     transition: background .15s, border-color .15s;
 }
@@ -250,8 +459,8 @@ body {
 .custom-check input:checked::after {
     content: '';
     position: absolute;
-    left: 5px;
-    top: 1.5px;
+    left: 5.5px;
+    top: 2.5px;
     width: 5px;
     height: 9px;
     border: 2px solid #fff;
@@ -270,11 +479,12 @@ body {
 }
 
 .check-label {
-    font-size: .9rem;
+    font-size: .85rem;
+    color: #333;
 }
 
 .forgot-link {
-    font-size: .9rem;
+    font-size: .85rem;
     font-weight: 600;
     color: var(--primary);
     text-decoration: none;
@@ -285,27 +495,29 @@ body {
     text-decoration: underline;
 }
 
-/* Buttons */
+/* ═══════════════ Buttons ═══════════════ */
 .btn-login {
     width: 100%;
-    height: 50px;
+    padding: .82rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     border: 0;
     border-radius: var(--radius-input);
     background: var(--primary);
     color: #fff;
     font-family: var(--font-body);
-    font-size: 1rem;
+    font-size: .95rem;
     font-weight: 600;
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: background .15s, transform .1s;
+    box-shadow: 0 0 16px var(--primary-glow);
+    transition: background var(--transition), box-shadow var(--transition), transform .1s;
 }
 
 .btn-login:hover {
     background: var(--primary-hover);
+    box-shadow: 0 0 22px rgba(0, 115, 122, .42);
 }
 
 .btn-login:active {
@@ -315,6 +527,25 @@ body {
 .btn-login:disabled {
     opacity: .6;
     cursor: default;
+}
+
+.auth-shell .is-hidden {
+    display: none !important;
+}
+
+.login-spinner {
+    display: none;
+    align-items: center;
+    gap: 6px;
+}
+
+.login-spinner.is-visible {
+    display: inline-flex;
+}
+
+.login-spinner-icon {
+    display: inline-block;
+    animation: spin .8s linear infinite;
 }
 
 .divider {
@@ -333,7 +564,7 @@ body {
 }
 
 .divider span {
-    font-size: .82rem;
+    font-size: .78rem;
     color: var(--muted);
     white-space: nowrap;
 }
@@ -349,8 +580,7 @@ body {
     align-items: center;
     justify-content: center;
     gap: 9px;
-    height: 46px;
-    padding: 0 1rem;
+    padding: .65rem 1rem;
     text-decoration: none;
     cursor: pointer;
     background: var(--soft);
@@ -358,14 +588,15 @@ body {
     border: 1px solid transparent;
     border-radius: var(--radius-input);
     font-family: var(--font-body);
-    font-size: .9rem;
+    font-size: .85rem;
     font-weight: 600;
-    transition: border-color .15s, background .15s;
+    transition: border-color .15s, background .15s, box-shadow .15s;
 }
 
 .btn-sso:hover {
     border-color: var(--primary);
     color: var(--on-soft);
+    box-shadow: 0 0 10px rgba(0, 115, 122, .15);
 }
 
 .btn-sso svg {
@@ -375,11 +606,11 @@ body {
 .form-footer {
     text-align: center;
     font-size: .8rem;
+    line-height: 1.6;
     color: var(--muted);
-    margin-top: 1rem;
-    padding-top: .75rem;
+    margin-top: 1.25rem;
+    padding-top: .9rem;
     border-top: 1px solid var(--border);
-    line-height: 1.5;
 }
 
 .form-footer a {
@@ -399,7 +630,7 @@ body {
     }
 }
 
-/* Password recovery components */
+/* ═══════════════ Password recovery components ═══════════════ */
 .back-link {
     display: inline-flex;
     align-items: center;
@@ -426,8 +657,8 @@ body {
     width: 100%;
     aspect-ratio: 1/1.1;
     text-align: center;
-    background: var(--card);
-    border: 1px solid var(--input-border);
+    background: var(--field-bg);
+    border: 1.5px solid #cfd3d4;
     border-radius: var(--radius-input);
     color: var(--text);
     font-family: var(--font-display);
@@ -440,12 +671,13 @@ body {
 
 .otp-input:focus {
     border-color: var(--primary);
+    background: #fff;
     box-shadow: 0 0 0 3px var(--soft);
 }
 
 .otp-input.filled {
     border-color: var(--primary);
-    background: var(--soft);
+    background: #fff;
 }
 
 .otp-input.error {
@@ -533,7 +765,27 @@ body {
     color: var(--ok);
 }
 
-/* Responsive */
+/* ═══════════════ Responsive ═══════════════ */
+@media (max-width: 991.98px) {
+    .auth-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .brand-panel {
+        display: none;
+    }
+
+    .auth-shell .brand {
+        display: flex;
+    }
+
+    .form-panel {
+        min-height: 100vh;
+        min-height: 100svh;
+        padding: 1.5rem 1.25rem;
+    }
+}
+
 @media (max-width: 480px) {
     .login-card {
         padding: 24px 22px 22px;
@@ -545,8 +797,8 @@ body {
 }
 
 @media (max-height: 740px) {
-    body {
-        padding-block: 12px;
+    .form-panel {
+        padding-block: 1.25rem;
     }
 
     .login-card {
@@ -558,7 +810,7 @@ body {
     }
 
     .card-header-text p {
-        margin-bottom: .9rem;
+        margin-bottom: 1rem;
     }
 
     .form-group {
@@ -574,57 +826,23 @@ body {
     }
 
     .form-footer {
-        margin-top: .75rem;
+        margin-top: .9rem;
         padding-top: .6rem;
     }
 }
 
 @media (max-height: 560px) {
-    body {
+    body:not(:has(.auth-shell)) {
         align-items: flex-start;
         padding-block: 8px;
     }
 
-    .login-card {
-        padding-block: 16px;
-    }
-
-    .brand {
-        margin-bottom: 10px;
-    }
-
-    .brand-mark {
-        width: 32px;
-        height: 32px;
-    }
-
-    .card-header-text p {
-        margin-bottom: .6rem;
-    }
-
-    .form-group {
-        margin-bottom: .55rem;
-    }
-
     .form-control-custom {
-        height: 42px;
-    }
-
-    .form-options {
-        margin-bottom: .65rem;
-    }
-
-    .divider {
-        margin: .7rem 0;
-    }
-
-    .form-footer {
-        margin-top: .5rem;
-        padding-top: .4rem;
+        padding-block: .55rem;
     }
 
     .btn-login {
-        height: 44px;
+        padding-block: .65rem;
     }
 }
 
@@ -635,5 +853,11 @@ body {
 
     .otp-input {
         font-size: 1.15rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .status-dot {
+        animation: none;
     }
 }

@@ -22,9 +22,20 @@
 
 <div id="sidebar">
 
+    @php
+        $siteLogo = setting('site_logo');
+        $siteTitle = setting('site_title');
+        abort_if(blank($siteTitle), 500, 'The site title setting is not configured.');
+    @endphp
+
     <div class="sidebar-logo">
-        <div class="logo-mark">N</div>
-        <span class="logo-text">Nova<span>Hub</span></span>
+        @if ($siteLogo)
+            <img class="sidebar-logo-image" src="{{ asset('storage/' . ltrim($siteLogo, '/')) }}"
+                alt="{{ $siteTitle }}">
+        @else
+            <div class="logo-mark">{{ mb_substr($siteTitle, 0, 1) }}</div>
+            <span class="logo-text">{{ $siteTitle }}</span>
+        @endif
     </div>
 
     <nav class="nav-section">

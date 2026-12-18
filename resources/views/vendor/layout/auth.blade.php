@@ -9,21 +9,40 @@
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#ffffff" />
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="{{ asset('assets/global/images/favicon.ico') }}" />
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('assets/global/images/favicon-32x32.png') }}" />
-    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('assets/global/images/favicon-16x16.png') }}" />
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/global/images/apple-touch-icon.png') }}" />
+    {{-- Favicons --}}
+    @include('global.components.favicon')
+    
     {{-- <link rel="manifest" href="{{ asset('site.webmanifest') }}" /> --}}
 
     <title>{{ empty($title) ? '' : $title . ' | ' }}{{ setting('site_title') }}</title>
 
-    <!-- Stylesheets -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@700;800&display=swap"
-        rel="stylesheet" />
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="{{ asset('assets/global/css/bootstrap.min.css') }}">
+    <!-- Font Awesome 7 -->
+    <link rel="stylesheet" href="{{ asset('assets/global/css/fontawesome-7.3.1.min.css') }}">
+    <script src="https://ajax.googleapis.com/ajax/libs/webfont/1.6.26/webfont.js"></script>
+    <script>
+        WebFont.load({
+            google: {
+                families: [
+                    "Public Sans:300,400,500,600,700",
+                    "DM Sans:300,400,500,600",
+                    "Syne:700,800",
+                    "Poppins:300,400,500,600,700,800",
+                    "Inter:300,400,500,600,700",
+                    "Cookie:300,400,500,600,700,800",
+                ]
+            },
+            custom: {
+                // Font Awesome is loaded separately above, so only Simple Line Icons are loaded here.
+                families: ["simple-line-icons"],
+                urls: ["{{ asset('assets/vendor/css/fonts.min.css') }}"],
+            },
+            active: function() {
+                sessionStorage.fonts = true;
+            },
+        });
+    </script>
     <link href="{{ asset('assets/vendor/css/login.css') }}" rel="stylesheet" />
     @stack('css')
 
