@@ -44,7 +44,12 @@ class ProductRequest extends FormRequest
                 'max:100',
                 Rule::unique('products', 'sku')->ignore($ignoreId),
             ],
-            'category_id' => ['nullable', 'exists:categories,id'],
+            'category_id' => [
+                'nullable',
+                Rule::exists('categories', 'id')->where(fn($query) => $query
+                    ->where('status', 'approved')
+                    ->where('is_active', true)),
+            ],
             'vendor_id' => ['required', Rule::exists('users', 'id')->where('role', 'vendor')],
             'ship_type' => ['required', Rule::in(['physical', 'digital'])],
             'weight' => ['nullable', 'numeric', 'min:0'],

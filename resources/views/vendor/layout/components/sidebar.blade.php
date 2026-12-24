@@ -1,5 +1,5 @@
 <script>
-    (function () {
+    (function() {
         var html = document.documentElement;
         var KEY = 'sidebar_collapsed_pages';
         var page = @json(Route::currentRouteName() ?? request()->path());
@@ -21,32 +21,69 @@
 </script>
 
 @php
+    $siteLogo = setting('site_logo');
+    $siteTitle = setting('site_title');
+    abort_if(blank($siteTitle), 500, 'The site title setting is not configured.');
+
     $vendorUser = auth()->user();
-    $storeName = $vendorUser?->vendorProfile?->store_name ?: ($vendorUser?->name ?? 'Vendor Store');
+    $storeName = $vendorUser?->vendorProfile?->store_name ?: $vendorUser?->name ?? 'Vendor Store';
     $storeInitial = strtoupper(mb_substr($storeName, 0, 1));
+    $siteInitial = mb_substr($siteTitle, 0, 1);
 @endphp
 
 <div id="sidebar">
 
     <div class="sidebar-logo">
-        <div class="logo-mark">{{ $storeInitial }}</div>
-        <span class="logo-text">{{ $storeName }}</span>
+        @if ($siteLogo)
+            <img class="sidebar-logo-image" src="{{ asset('storage/' . ltrim($siteLogo, '/')) }}"
+                alt="{{ $siteTitle }}">
+        @else
+            <div class="logo-mark">{{ $siteInitial }}</div>
+            <span class="logo-text">{{ $siteTitle }}</span>
+        @endif
     </div>
 
     <nav class="nav-section">
         <p class="nav-label">Main</p>
         <ul class="nav-list">
-            <li class="nav-item {{ isActive('vendor.dashboard') || isActive('vendor.dashboard.*') ? 'active open' : '' }}" data-tip="Dashboard">
+            <li class="nav-item {{ isActive('vendor.dashboard') || isActive('vendor.dashboard.*') ? 'active open' : '' }}"
+                data-tip="Dashboard">
                 <a href="{{ route('vendor.dashboard') }}">
                     <span class="nav-icon"><i class="fa-solid fa-gauge-high"></i></span>
                     <span class="nav-text {{ isActive('vendor.dashboard') ? 'active' : '' }}">Dashboard</span>
                 </a>
             </li>
-            <li class="nav-item" data-tip="Products">
-                <a href="#">
+            <li class="nav-item {{ isActive('vendor.products.*') ? 'active' : '' }}" data-tip="Products">
+                <a href="{{ route('vendor.products.index') }}">
                     <span class="nav-icon"><i class="fa-solid fa-box"></i></span>
-                    <span class="nav-text">Products</span>
+                    <span class="nav-text {{ isActive('vendor.products.*') ? 'active' : '' }}">Products</span>
                 </a>
+            </li>
+            <li class="nav-item has-sub {{ isActive('vendor.categories.*') ? 'active open' : '' }}"
+                data-tip="Categories">
+                <a href="javascript:void(0)">
+                    <span class="nav-icon"><i class="fa-solid fa-tags"></i></span>
+                    <span class="nav-text">Categories</span>
+                    <i class="fa-solid fa-chevron-right nav-arrow"></i>
+                </a>
+                <ul class="sub-menu {{ isActive('vendor.categories.*') ? 'open' : '' }}">
+                    <li class="sub-item {{ request()->query('tab', 'approved') === 'approved' ? 'active' : '' }}">
+                        <a href="{{ route('vendor.categories.index', ['tab' => 'approved']) }}">
+                            <span>Marketplace</span>
+                            @isset($approvedCount)
+                                <span class="vendor-category-menu-count">{{ $approvedCount }}</span>
+                            @endisset
+                        </a>
+                    </li>
+                    <li class="sub-item {{ request()->query('tab') === 'requests' ? 'active' : '' }}">
+                        <a href="{{ route('vendor.categories.index', ['tab' => 'requests']) }}">
+                            <span>My Requests</span>
+                            @isset($requestCount)
+                                <span class="vendor-category-menu-count">{{ $requestCount }}</span>
+                            @endisset
+                        </a>
+                    </li>
+                </ul>
             </li>
             <li class="nav-item" data-tip="Orders">
                 <a href="#">

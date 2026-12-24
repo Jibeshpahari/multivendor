@@ -15,6 +15,14 @@ class VendorMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
+        if (!$request->user()) {
+            return redirect()->guest(route('vendor.login.view'));
+        }
+
+        if ($request->user()->role !== 'vendor') {
+            abort(403, 'Unauthorized. Vendor access required.');
+        }
+
         return $next($request);
     }
 }

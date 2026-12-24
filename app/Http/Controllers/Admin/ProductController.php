@@ -46,7 +46,7 @@ class ProductController extends Controller
             ]
         ];
 
-        $categories = Category::active()->get();
+        $categories = Category::approved()->active()->get();
         $vendors = User::with('vendorProfile')->where('role', 'vendor')->orderBy('name')->get();
         $product = new Product();
         $notes = [];
@@ -67,7 +67,7 @@ class ProductController extends Controller
             ]
         ];
 
-        $categories = Category::active()->get();
+        $categories = Category::approved()->active()->get();
         $vendors = User::with('vendorProfile')->where('role', 'vendor')->orderBy('name')->get();
         $media = $this->getMedia($product);
         $notes = [];

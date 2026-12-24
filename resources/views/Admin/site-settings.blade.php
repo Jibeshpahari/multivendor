@@ -118,9 +118,9 @@
                                             <label for="site_logo">Site Logo</label>
                                             @if (setting('site_logo'))
                                                 <div class="mb-2">
-                                                    <img src="{{ asset('storage/' . ltrim(setting('site_logo'), '/')) }}"
-                                                        alt="Site Logo"
-                                                        height="50">
+                                                    <img class="site-logo-preview"
+                                                        src="{{ asset('storage/' . ltrim(setting('site_logo'), '/')) }}"
+                                                        alt="Site Logo">
                                                     {{-- //TODO - Image will show on hover  --}}
                                                 </div>
                                             @endif

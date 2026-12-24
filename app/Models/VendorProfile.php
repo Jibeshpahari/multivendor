@@ -12,12 +12,12 @@ class VendorProfile extends Model
 {
     use HasUuids, SoftDeletes;
 
-    protected $primaryKey = 'uuid';
+    protected $primaryKey = 'id';
     protected $guarded = [];
 
     public function uniqueIds(): array
     {
-        return ['uuid'];
+        return ['id'];
     }
 
     public function user(): BelongsTo

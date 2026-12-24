@@ -113,12 +113,14 @@
                     <h1 class="page-title">
                         {{ $title ?? '' }}
                     </h1>
-                    <p class="page-sub">
-                        {{ $sub_title ?? '' }}
-                    </p>
+                    @if (filled($sub_title ?? null))
+                        <p class="page-sub">
+                            {{ $sub_title }}
+                        </p>
+                    @endif
                 </div>
                 <div class="d-flex gap-2">
-                    {{-- //TODO - Action BUtton --}}
+                    @yield('page-actions')
                 </div>
             </div>
 

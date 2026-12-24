@@ -14,9 +14,8 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\View;
 use Illuminate\Validation\Rule;
 
-class AuthController extends Controller
+class AdminAuthController extends Controller
 {
-
     protected $adminEmail;
 
     public function __construct()
@@ -42,7 +41,6 @@ class AuthController extends Controller
             'password.min'      => 'Password must be at least 8 characters.',
         ]);
 
-        
         if (Auth::attempt([
             'email'    => $request->email,
             'password' => $request->password,
@@ -71,7 +69,7 @@ class AuthController extends Controller
                 Rule::exists('users', 'email')->where(function ($query) {
                     $query->where('role', 'admin');
                 }),
-            ]
+            ],
         ]);
 
         $admin = User::where('email', $validated['email'])->where('role', 'admin')->first();
@@ -95,6 +93,7 @@ class AuthController extends Controller
     public function adminVerifyOtpView()
     {
         $email = session('admin_reset_email');
+
         return view('admin.auth.verify-otp', compact('email'));
     }
 
@@ -143,8 +142,8 @@ class AuthController extends Controller
         $validated = $request->validate([
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
-            'password.required' => 'Password is required.',
-            'password.min' => 'Password must be at least 8 characters.',
+            'password.required'  => 'Password is required.',
+            'password.min'       => 'Password must be at least 8 characters.',
             'password.confirmed' => 'Password confirmation does not match.',
         ]);
 
@@ -176,51 +175,4 @@ class AuthController extends Controller
 
         return redirect()->route('admin.login.view');
     }
-
-    public function vendorLoginView()
-    {
-        return view('vendor.auth.login');
-    }
-
-    public function vendorLoginPost(Request $request)
-    {
-        $request->validate([
-            'email'    => 'required|email',
-            'password' => 'required|min:8',
-        ], [
-            'email.required'    => 'Email is required.',
-            'email.email'       => 'Please enter a valid email address.',
-            'password.required' => 'Password is required.',
-            'password.min'      => 'Password must be at least 8 characters.',
-        ]);
-
-        $credential = filter_var($request->email, FILTER_VALIDATE_EMAIL)
-            ? ['email' => $request->email]
-            : ['id' => $request->email];
-
-        if (Auth::attempt([
-            ...$credential,
-            'password' => $request->password,
-            'role' => 'vendor',
-            'status' => 'active',
-        ], $request->boolean('remember_me'))) {
-            $request->session()->regenerate();
-
-            return redirect()->intended(route('vendor.dashboard'));
-        }
-
-        return back()->withErrors(['error' => 'The provided credentials are incorrect.'])->withInput();
-    }
-
-    public function vendorLogout(Request $request)
-    {
-        abort_unless(Auth::user()?->role === 'vendor', 403);
-
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return redirect()->route('vendor.login.view');
-    }
-
 }

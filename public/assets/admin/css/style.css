@@ -84,10 +84,16 @@ html {
 }
 
 .sidebar-logo-image {
-    max-width: 180px;
-    max-height: 36px;
+    max-width: 185px;
+    max-height: 50px;
     object-fit: contain;
     flex-shrink: 0;
+}
+
+.site-logo-preview {
+    max-width: 185px;
+    max-height: 50px;
+    object-fit: contain;
 }
 
 .logo-mark {
